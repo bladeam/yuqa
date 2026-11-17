@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudio PDF a Audio - Lista de Reproducción Continua</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --panel-bg: #0b1120;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --accent-glow: rgba(14, 165, 233, 0.25);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    
+    body { 
+      background-color: var(--bg); 
+      color: var(--text); 
+      display: flex; 
+      justify-content: center; 
+      align-items: flex-start; 
+      min-height: 100vh; 
+      padding: 24px 16px; 
+    }
+
+    .container { 
+      background: var(--card-bg); 
+      border-radius: 16px; 
+      padding: 28px; 
+      width: 100%; 
+      max-width: 780px; 
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6); 
+      border: 1px solid var(--border); 
+    }
+
+    h1 { 
+      text-align: center; 
+      font-size: 1.75rem; 
+      margin-bottom: 22px; 
+      color: var(--accent); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 10px; 
+    }
+
+    /* Zona Drag & Drop */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      background: var(--panel-bg);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.08);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .drop-zone-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .drop-zone-title { font-weight: 600; font-size: 1rem; color: var(--text); margin-bottom: 4px; }
+    .drop-zone-sub { font-size: 0.82rem; color: var(--text-muted); }
+    #pdf-file { display: none; }
+
+    /* Lista de reproducción */
+    .playlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .playlist-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      width: auto;
+    }
+    .btn-clear:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+    .playlist-container {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      padding: 6px;
+    }
+
+    .playlist-empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      gap: 10px;
+    }
+
+    .playlist-item:last-child { margin-bottom: 0; }
+    .playlist-item:hover { background: rgba(51, 65, 85, 0.5); }
+
+    .playlist-item.active {
+      background: rgba(14, 165, 233, 0.15);
+      border-color: var(--accent);
+    }
+
+    .playlist-item.completed {
+      opacity: 0.75;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-status-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .item-details { min-width: 0; flex: 1; }
+    .item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .playlist-item.active .item-name { color: var(--accent); }
+    .item-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover:not(:disabled) { color: #fff; border-color: var(--accent); background: var(--accent); }
+    .icon-btn.del:hover:not(:disabled) { border-color: var(--danger); background: var(--danger); }
+
+    /* Configuración de Voz */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-muted); font-weight: 600; }
+
+    select, input[type="range"] { 
+      width: 100%; 
+      padding: 10px 12px; 
+      border-radius: 8px; 
+      border: 1px solid var(--border); 
+      background: var(--panel-bg); 
+      color: #fff; 
+      font-size: 0.92rem; 
+      outline: none; 
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    .sliders { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 16px; 
+      margin-bottom: 16px; 
+    }
+
+    .slider-header { 
+      display: flex; 
+      justify-content: space-between; 
+      font-size: 0.82rem; 
+      color: var(--text-muted); 
+      margin-bottom: 4px; 
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .options-row input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+
+    /* Controles de Reproducción */
+    .controls-grid { 
+      display: grid; 
+      grid-template-columns: repeat(4, 1fr); 
+      gap: 10px; 
+      margin-top: 12px; 
+    }
+
+    button { 
+      width: 100%; 
+      padding: 12px 10px; 
+      border-radius: 8px; 
+      border: none; 
+      background: var(--accent); 
+      color: white; 
+      font-weight: 600; 
+      font-size: 0.9rem; 
+      cursor: pointer; 
+      transition: all 0.2s ease; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 6px; 
+    }
+
+    button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    button:disabled { background: #334155; color: #64748b; cursor: not-allowed; transform: none; }
+
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #475569; }
+
+    .btn-download { background: var(--success); margin-top: 12px; }
+    .btn-download:hover:not(:disabled) { background: #059669; }
+
+    /* Estado y Progreso */
+    .status-card { 
+      margin-top: 18px; 
+      padding: 12px 16px; 
+      background: var(--panel-bg); 
+      border-radius: 8px; 
+      border: 1px solid var(--border); 
+      text-align: center; 
+      font-size: 0.9rem; 
+      color: var(--warning); 
+      font-weight: 500;
+    }
+
+    .progress-wrapper {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-container { 
+      width: 100%; 
+      background: #334155; 
+      height: 8px; 
+      border-radius: 4px; 
+      overflow: hidden; 
+    }
+
+    .progress-bar { 
+      width: 0%; 
+      height: 100%; 
+      background: var(--accent); 
+      transition: width 0.25s ease; 
+    }
+
+    /* Visor de lectura en vivo */
+    #text-preview { 
+      margin-top: 16px; 
+      padding: 16px; 
+      background: var(--panel-bg); 
+      border-radius: 10px; 
+      max-height: 180px; 
+      overflow-y: auto; 
+      font-size: 0.9rem; 
+      color: var(--text-muted); 
+      border: 1px solid var(--border); 
+      display: none; 
+      line-height: 1.65; 
+      scroll-behavior: smooth;
+    }
+
+    .chunk-span {
+      transition: all 0.2s ease;
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+
+    .chunk-span.reading {
+      background: rgba(14, 165, 233, 0.25);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr 1fr; }
+      .sliders { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1><span>🎧</span> Estudio PDF a Audio Continuo</h1>
+
+  <!-- Zona de carga múltiple -->
+  <div class="drop-zone" id="drop-zone">
+    <span class="drop-zone-icon">📚</span>
+    <div class="drop-zone-title">Haz clic o arrastra varios archivos PDF aquí</div>
+    <div class="drop-zone-sub">Se reproducirán automáticamente uno tras otro en el orden de la lista</div>
+    <input type="file" id="pdf-file" accept="application/pdf" multiple>
+  </div>
+
+  <!-- Cola de reproducción -->
+  <div class="playlist-header">
+    <div class="playlist-title">
+      <span>Cola de lectura</span>
+      <span class="badge" id="queue-count">0</span>
+    </div>
+    <button class="btn-clear" id="btn-clear-queue" disabled>🗑️ Limpiar lista</button>
+  </div>
+
+  <div class="playlist-container" id="playlist-container">
+    <div class="playlist-empty">Aún no hay documentos en la cola. Agrega uno o varios PDF para empezar.</div>
+  </div>
+
+  <!-- Voz y ajustes -->
+  <div class="form-group">
+    <label for="voice-select">Voz humana del sistema</label>
+    <select id="voice-select"><option>Cargando voces instaladas...</option></select>
+  </div>
+
+  <div class="sliders">
+    <div>
+      <div class="slider-header">
+        <span>Velocidad de lectura:</span>
+        <span id="rate-val">1.0x</span>
+      </div>
+      <input type="range" id="rate-range" min="0.5" max="2.2" value="1" step="0.1">
+    </div>
+    <div>
+      <div class="slider-header">
+        <span>Tono de voz:</span>
+        <span id="pitch-val">1.0</span>
+      </div>
+      <input type="range" id="pitch-range" min="0.5" max="1.5" value="1" step="0.1">
+    </div>
+  </div>
+
+  <label class="options-row">
+    <input type="checkbox" id="announce-titles" checked>
+    <span>Anunciar el título de cada documento antes de comenzar a leerlo</span>
+  </label>
+
+  <!-- Botones de control -->
+  <div class="controls-grid">
+    <button id="btn-play" disabled>▶️ Iniciar Lista</button>
+    <button id="btn-pause" class="btn-secondary" disabled>⏸️ Pausar</button>
+    <button id="btn-next" class="btn-secondary" disabled>⏭️ Siguiente</button>
+    <button id="btn-stop" class="btn-secondary" disabled>⏹️ Detener</button>
+  </div>
+
+  <button id="btn-download" class="btn-download" disabled>🔴 Grabar Lista Completa a MP3</button>
+
+  <div class="status-card" id="status-box">Esperando documentos PDF...</div>
+  
+  <div class="progress-wrapper" id="progress-wrapper">
+    <div class="progress-labels">
+      <span id="progress-file-label">Documento 1 de 1</span>
+      <span id="progress-percent">0%</span>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div id="text-preview"></div>
+</div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+  // Referencias DOM
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('pdf-file');
+  const playlistContainer = document.getElementById('playlist-container');
+  const queueCountBadge = document.getElementById('queue-count');
+  const btnClearQueue = document.getElementById('btn-clear-queue');
+  
+  const voiceSelect = document.getElementById('voice-select');
+  const rateRange = document.getElementById('rate-range');
+  const pitchRange = document.getElementById('pitch-range');
+  const rateVal = document.getElementById('rate-val');
+  const pitchVal = document.getElementById('pitch-val');
+  const announceTitlesCheckbox = document.getElementById('announce-titles');
+
+  const btnPlay = document.getElementById('btn-play');
+  const btnPause = document.getElementById('btn-pause');
+  const btnNext = document.getElementById('btn-next');
+  const btnStop = document.getElementById('btn-stop');
+  const btnDownload = document.getElementById('btn-download');
+
+  const statusBox = document.getElementById('status-box');
+  const progressWrapper = document.getElementById('progress-wrapper');
+  const progressFileLabel = document.getElementById('progress-file-label');
+  const progressPercent = document.getElementById('progress-percent');
+  const progressBar = document.getElementById('progress-bar');
+  const textPreview = document.getElementById('text-preview');
+
+  // Estado de la aplicación
+  let playlist = []; // { id, name, pages, text, chunks, status: 'pending'|'playing'|'done'|'error' }
+  let currentFileIndex = 0;
+  let currentChunkIndex = 0;
+  let isPlaying = false;
+  let isRecording = false;
+  let onPlaylistCompleteCallback = null;
+
+  const synth = window.speechSynthesis;
+  let voices = [];
+
+  // Cargar voces del sistema
+  function loadVoices() {
+    voices = synth.getVoices();
+    const prevValue = voiceSelect.value;
+    voiceSelect.innerHTML = '';
+    voices.forEach((voice, index) => {
+      const option = document.createElement('option');
+      option.textContent = `${voice.name} (${voice.lang})`;
+      option.value = index;
+      if (voice.lang.startsWith('es') && !prevValue) option.selected = true;
+      voiceSelect.appendChild(option);
+    });
+    if (prevValue && voices[prevValue]) voiceSelect.value = prevValue;
+  }
+
+  loadVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  rateRange.addEventListener('input', () => rateVal.innerText = `${rateRange.value}x`);
+  pitchRange.addEventListener('input', () => pitchVal.innerText = pitchRange.value);
+
+  // Eventos Drag & Drop y selección múltiple
+  dropZone.addEventListener('click', () => fileInput.click());
+  
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      handleFiles(e.target.files);
+      fileInput.value = ''; // Permitir volver a subir el mismo archivo si se desea
+    }
+  });
+
+  // Fragmentación inteligente del texto
+  function splitTextIntoChunks(text) {
+    const regex = /[^.!?]+[.!?]+/g;
+    let chunks = text.match(regex);
+    if (!chunks || chunks.length === 0) {
+      chunks = text.match(/.{1,160}(\s|$)/g) || [text];
+    }
+    return chunks.map(c => c.trim()).filter(c => c.length > 0);
+  }
+
+  // Procesar múltiples PDFs
+  async function handleFiles(fileList) {
+    const pdfFiles = Array.from(fileList).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    
+    if (pdfFiles.length === 0) {
+      statusBox.innerText = "Por favor selecciona archivos con formato PDF válido.";
+      return;
+    }
+
+    statusBox.innerText = `Procesando ${pdfFiles.length} documento(s)...`;
+
+    for (const file of pdfFiles) {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let extractedText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map(item => item.str).join(" ");
+          extractedText += pageText + " ";
+        }
+
+        extractedText = extractedText.replace(/\s+/g, ' ').trim();
+
+        if (extractedText.length > 0) {
+          const cleanName = file.name.replace(/\.pdf$/i, '');
+          const chunks = splitTextIntoChunks(extractedText);
+          
+          playlist.push({
+            id: Date.now() + Math.random(),
+            name: cleanName,
+            pages: pdf.numPages,
+            text: extractedText,
+            chunks: chunks,
+            status: 'pending'
+          });
+        }
+      } catch (err) {
+        console.error(`Error leyendo ${file.name}:`, err);
+      }
+    }
+
+    renderPlaylist();
+    updateControlsState();
+
+    if (playlist.length > 0) {
+      statusBox.innerText = `Cola lista: ${playlist.length} documento(s) cargado(s).`;
+      if (!isPlaying) {
+        renderTextPreview(playlist[currentFileIndex]);
+      }
+    } else {
+      statusBox.innerText = "No se encontró texto seleccionable en los archivos PDF.";
+    }
+  }
+
+  // Renderizar la cola de reproducción
+  function renderPlaylist() {
+    queueCountBadge.innerText = playlist.length;
+    btnClearQueue.disabled = playlist.length === 0 || isPlaying;
+
+    if (playlist.length === 0) {
+      playlistContainer.innerHTML = `<div class="playlist-empty">Aún no hay documentos en la cola. Agrega uno o varios PDF para empezar.</div>`;
+      textPreview.style.display = 'none';
+      progressWrapper.style.display = 'none';
+      return;
+    }
+
+    playlistContainer.innerHTML = '';
+    playlist.forEach((item, index) => {
+      const div = document.createElement('div');
+      div.className = `playlist-item ${index === currentFileIndex && isPlaying ? 'active' : ''} ${item.status === 'done' ? 'completed' : ''}`;
+      
+      let statusIcon = '📄';
+      if (index === currentFileIndex && isPlaying) statusIcon = '🔊';
+      else if (item.status === 'done') statusIcon = '✅';
+
+      div.innerHTML = `
+        <div class="item-info" onclick="jumpToFile(${index})" title="Clic para reproducir desde este archivo">
+          <span class="item-status-icon">${statusIcon}</span>
+          <div class="item-details">
+            <div class="item-name">${index + 1}. ${item.name}</div>
+            <div class="item-meta">${item.pages} pág. • ${item.chunks.length} fragmentos</div>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="icon-btn" onclick="moveItem(${index}, -1)" ${index === 0 || isPlaying ? 'disabled' : ''} title="Subir">▲</button>
+          <button class="icon-btn" onclick="moveItem(${index}, 1)" ${index === playlist.length - 1 || isPlaying ? 'disabled' : ''} title="Bajar">▼</button>
+          <button class="icon-btn del" onclick="removeItem(${index})" ${isPlaying ? 'disabled' : ''} title="Eliminar">✕</button>
+        </div>
+      `;
+      playlistContainer.appendChild(div);
+    });
+  }
+
+  // Funciones de gestión de la lista
+  window.moveItem = (index, direction) => {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= playlist.length) return;
+    const temp = playlist[index];
+    playlist[index] = playlist[newIndex];
+    playlist[newIndex] = temp;
+    if (currentFileIndex === index) currentFileIndex = newIndex;
+    else if (currentFileIndex === newIndex) currentFileIndex = index;
+    renderPlaylist();
+  };
+
+  window.removeItem = (index) => {
+    playlist.splice(index, 1);
+    if (currentFileIndex >= playlist.length) {
+      currentFileIndex = Math.max(0, playlist.length - 1);
+    }
+    renderPlaylist();
+    updateControlsState();
+    if (playlist.length > 0) renderTextPreview(playlist[currentFileIndex]);
+  };
+
+  window.jumpToFile = (index) => {
+    if (isRecording) return;
+    synth.cancel();
+    currentFileIndex = index;
+    currentChunkIndex = 0;
+    startPlayback();
+  };
+
+  btnClearQueue.addEventListener('click', () => {
+    synth.cancel();
+    playlist = [];
+    currentFileIndex = 0;
+    currentChunkIndex = 0;
+    isPlaying = false;
+    renderPlaylist();
+    updateControlsState();
+    statusBox.innerText = "Lista limpiada. Sube nuevos documentos PDF.";
+  });
+
+  function updateControlsState() {
+    const hasFiles = playlist.length > 0;
+    btnPlay.disabled = !hasFiles || isRecording;
+    btnDownload.disabled = !hasFiles || isPlaying;
+    btnPause.disabled = !isPlaying;
+    btnNext.disabled = !isPlaying || currentFileIndex >= playlist.length - 1;
+    btnStop.disabled = !isPlaying;
+  }
+
+  // Renderizar vista previa interactiva con seguimiento por oración
+  function renderTextPreview(docItem) {
+    if (!docItem) return;
+    textPreview.style.display = 'block';
+    textPreview.innerHTML = docItem.chunks
+      .map((chunk, idx) => `<span class="chunk-span" id="chunk-${idx}">${chunk}</span>`)
+      .join(' ');
+  }
+
+  function highlightCurrentChunk(chunkIdx) {
+    document.querySelectorAll('.chunk-span.reading').forEach(el => el.classList.remove('reading'));
+    const activeEl = document.getElementById(`chunk-${chunkIdx}`);
+    if (activeEl) {
+      activeEl.classList.add('reading');
+      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  // Motor de reproducción continua
+  btnPlay.addEventListener('click', () => {
+    if (synth.paused && isPlaying) {
+      synth.resume();
+      statusBox.innerText = `Reproduciendo: ${playlist[currentFileIndex].name}`;
+      btnPause.innerText = "⏸️ Pausar";
+      return;
+    }
+
+    // Si todos terminaron, reiniciar desde el principio
+    if (currentFileIndex >= playlist.length) {
+      currentFileIndex = 0;
+      playlist.forEach(item => item.status = 'pending');
+    }
+    currentChunkIndex = 0;
+    startPlayback();
+  });
+
+  function startPlayback(onComplete = null) {
+    if (playlist.length === 0) return;
+    synth.cancel();
+    isPlaying = true;
+    onPlaylistCompleteCallback = onComplete;
+    
+    progressWrapper.style.display = 'block';
+    updateControlsState();
+    playCurrentDocument();
+  }
+
+  function playCurrentDocument() {
+    if (currentFileIndex >= playlist.length) {
+      finishPlaylist();
+      return;
+    }
+
+    const currentDoc = playlist[currentFileIndex];
+    currentDoc.status = 'playing';
+    renderPlaylist();
+    renderTextPreview(currentDoc);
+
+    // Anunciar el título del archivo si está activado
+    if (announceTitlesCheckbox.checked && currentChunkIndex === 0) {
+      const titleUtterance = new SpeechSynthesisUtterance(`Documento ${currentFileIndex + 1}: ${currentDoc.name}.`);
+      titleUtterance.voice = voices[voiceSelect.value];
+      titleUtterance.rate = parseFloat(rateRange.value);
+      titleUtterance.pitch = parseFloat(pitchRange.value);
+
+      titleUtterance.onstart = () => {
+        statusBox.innerText = `📢 Iniciando archivo ${currentFileIndex + 1} de ${playlist.length}: ${currentDoc.name}`;
+      };
+
+      titleUtterance.onend = () => {
+        if (isPlaying) playNextChunk();
+      };
+
+      titleUtterance.onerror = () => {
+        if (isPlaying) playNextChunk();
+      };
+
+      synth.speak(titleUtterance);
+    } else {
+      playNextChunk();
+    }
+  }
+
+  function playNextChunk() {
+    if (!isPlaying) return;
+
+    const currentDoc = playlist[currentFileIndex];
+    if (!currentDoc) {
+      finishPlaylist();
+      return;
+    }
+
+    // Si terminó el documento actual, pasar automáticamente al siguiente
+    if (currentChunkIndex >= currentDoc.chunks.length) {
+      currentDoc.status = 'done';
+      currentFileIndex++;
+      currentChunkIndex = 0;
+      
+      if (currentFileIndex < playlist.length) {
+        setTimeout(() => {
+          if (isPlaying) playCurrentDocument();
+        }, 600); // Pausa natural entre archivos
+      } else {
+        finishPlaylist();
+      }
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(currentDoc.chunks[currentChunkIndex]);
+    utterance.voice = voices[voiceSelect.value];
+    utterance.rate = parseFloat(rateRange.value);
+    utterance.pitch = parseFloat(pitchRange.value);
+
+    utterance.onstart = () => {
+      const docPercent = Math.round(((currentChunkIndex + 1) / currentDoc.chunks.length) * 100);
+      statusBox.innerText = `🔊 [${currentFileIndex + 1}/${playlist.length}] ${currentDoc.name} — Párrafo ${currentChunkIndex + 1}/${currentDoc.chunks.length}`;
+      progressFileLabel.innerText = `Archivo ${currentFileIndex + 1} de ${playlist.length}: ${currentDoc.name}`;
+      progressPercent.innerText = `${docPercent}%`;
+      progressBar.style.width = `${docPercent}%`;
+      
+      highlightCurrentChunk(currentChunkIndex);
+      btnPause.innerText = "⏸️ Pausar";
+    };
+
+    utterance.onend = () => {
+      if (!isPlaying) return;
+      currentChunkIndex++;
+      playNextChunk();
+    };
+
+    utterance.onerror = (e) => {
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      currentChunkIndex++;
+      playNextChunk();
+    };
+
+    synth.speak(utterance);
+  }
+
+  function finishPlaylist() {
+    isPlaying = false;
+    renderPlaylist();
+    updateControlsState();
+    statusBox.innerText = "🎉 ¡Lista de reproducción completada con éxito!";
+    progressBar.style.width = "100%";
+    progressPercent.innerText = "100%";
+
+    if (onPlaylistCompleteCallback) {
+      const cb = onPlaylistCompleteCallback;
+      onPlaylistCompleteCallback = null;
+      cb();
+    }
+  }
+
+  // Controles de Pausa, Siguiente y Detener
+  btnPause.addEventListener('click', () => {
+    if (synth.speaking && !synth.paused) {
+      synth.pause();
+      statusBox.innerText = "⏸️ Lectura en pausa.";
+      btnPause.innerText = "▶️ Reanudar";
+    } else if (synth.paused) {
+      synth.resume();
+      statusBox.innerText = `🔊 Reproduciendo: ${playlist[currentFileIndex].name}`;
+      btnPause.innerText = "⏸️ Pausar";
+    }
+  });
+
+  btnNext.addEventListener('click', () => {
+    if (currentFileIndex < playlist.length - 1) {
+      synth.cancel();
+      playlist[currentFileIndex].status = 'done';
+      currentFileIndex++;
+      currentChunkIndex = 0;
+      playCurrentDocument();
+    }
+  });
+
+  btnStop.addEventListener('click', () => {
+    isPlaying = false;
+    synth.cancel();
+    currentChunkIndex = 0;
+    renderPlaylist();
+    updateControlsState();
+    statusBox.innerText = "⏹️ Reproducción detenida.";
+  });
+
+  // Grabación continua de toda la lista a un único MP3
+  btnDownload.addEventListener('click', async () => {
+    if (playlist.length === 0) return;
+
+    synth.cancel();
+    isRecording = true;
+    currentFileIndex = 0;
+    currentChunkIndex = 0;
+    playlist.forEach(item => item.status = 'pending');
+    
+    updateControlsState();
+    statusBox.innerText = "🔴 Grabando lista completa a MP3...";
+
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      const mediaRecorder = new MediaRecorder(dest.stream);
+      const audioChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        statusBox.innerText = "⚙️ Codificando audiolibro MP3...";
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const arrayBuffer = await blob.arrayBuffer();
+        const decodedAudio = await audioCtx.decodeAudioData(arrayBuffer);
+        const mp3Blob = convertBufferToMp3(decodedAudio);
+
+        const url = URL.createObjectURL(mp3Blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = playlist.length === 1 
+          ? `${playlist[0].name}.mp3` 
+          : `Audiolibro_Completo_${playlist.length}_Archivos.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        isRecording = false;
+        updateControlsState();
+        statusBox.innerText = "✅ ¡Archivo MP3 generado y descargado!";
+      };
+
+      mediaRecorder.start();
+      startPlayback(() => {
+        mediaRecorder.stop();
+      });
+
+    } catch (err) {
+      console.error(err);
+      isRecording = false;
+      updateControlsState();
+      statusBox.innerText = "⚠️ Error al iniciar la captura de audio.";
+    }
+  });
+
+  function convertBufferToMp3(audioBuffer) {
+    const channels = audioBuffer.numberOfChannels;
+    const sampleRate = audioBuffer.sampleRate;
+    const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, 128);
+    const mp3Data = [];
+
+    const left = audioBuffer.getChannelData(0);
+    const right = channels > 1 ? audioBuffer.getChannelData(1) : left;
+    const sampleBlockSize = 1152;
+
+    for (let i = 0; i < left.length; i += sampleBlockSize) {
+      const leftChunk = left.subarray(i, i + sampleBlockSize);
+      const rightChunk = right.subarray(i, i + sampleBlockSize);
+
+      const leftInt16 = new Int16Array(leftChunk.length);
+      const rightInt16 = new Int16Array(rightChunk.length);
+
+      for (let j = 0; j < leftChunk.length; j++) {
+        let sL = Math.max(-1, Math.min(1, leftChunk[j]));
+        leftInt16[j] = sL < 0 ? sL * 0x8000 : sL * 0x7FFF;
+
+        let sR = Math.max(-1, Math.min(1, rightChunk[j]));
+        rightInt16[j] = sR < 0 ? sR * 0x8000 : sR * 0x7FFF;
+      }
+
+      const mp3buf = mp3encoder.encodeBuffer(leftInt16, rightInt16);
+      if (mp3buf.length > 0) mp3Data.push(mp3buf);
+    }
+
+    const endBuf = mp3encoder.flush();
+    if (endBuf.length > 0) mp3Data.push(endBuf);
+
+    return new Blob(mp3Data, { type: 'audio/mp3' });
+  }
+</script>
+</body>
+</html>
