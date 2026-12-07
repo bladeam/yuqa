@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 Ejercicios de Permutaciones y Combinaciones</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 0 18px;
+      line-height: 1.55;
+      color: #111;
+      background: #fff;
+    }
+    h1 {
+      text-align: center;
+      border-bottom: 2px solid #111;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .info {
+      background: #f5f5f5;
+      border: 1px solid #ccc;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+    .controles {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid #222;
+      background: #fff;
+      color: #111;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    button:hover {
+      background: #222;
+      color: #fff;
+    }
+    .ejercicio {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .enunciado {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    details summary {
+      cursor: pointer;
+      color: #0b57d0;
+      font-weight: bold;
+      user-select: none;
+    }
+    .solucion {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #f9f9f9;
+      border-left: 4px solid #222;
+    }
+    .etiqueta {
+      display: inline-block;
+      font-weight: bold;
+      padding: 2px 8px;
+      border: 1px solid #222;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+    @media print {
+      .controles { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Permutaciones y Combinaciones: 10 Ejercicios</h1>
+
+  <div class="info">
+    <strong>Guía rápida:</strong><br>
+    • <strong>Permutación (P):</strong> Importa el orden (puestos, claves, filas, cargos distintos). Fórmula: <em>P(n, r) = n! / (n − r)!</em><br>
+    • <strong>Combinación (C):</strong> No importa el orden (equipos, comités, grupos sin cargo, selecciones). Fórmula: <em>C(n, r) = n! / [r! · (n − r)!]</em>
+  </div>
+
+  <div class="controles">
+    <button onclick="toggleTodas(true)">Mostrar todas las soluciones</button>
+    <button onclick="toggleTodas(false)">Ocultar soluciones</button>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">1. De un grupo de 6 estudiantes se debe elegir un presidente y un vicepresidente. ¿De cuántas maneras distintas se puede hacer?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">PERMUTACIÓN (Importa el orden)</span><br>
+        No es lo mismo ser presidente que vicepresidente.<br>
+        P(6, 2) = 6! / (6 − 2)! = 6 × 5 = <strong>30 maneras</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">2. Un entrenador tiene 8 jugadores y necesita formar un equipo de 3 para representar al curso en un torneo de básquet 3x3. ¿Cuántos equipos diferentes puede formar?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">COMBINACIÓN (No importa el orden)</span><br>
+        Todos integran el mismo equipo sin cargos distintos.<br>
+        C(8, 3) = (8 × 7 × 6) / (3 × 2 × 1) = 336 / 6 = <strong>56 equipos</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">3. ¿De cuántas formas diferentes pueden sentarse 5 amigos en una fila de 5 butacas del cine?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">PERMUTACIÓN (Importa el orden)</span><br>
+        Cada ordenamiento en los asientos es diferente.<br>
+        P(5, 5) = 5! = 5 × 4 × 3 × 2 × 1 = <strong>120 formas</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">4. En una heladería hay 7 sabores disponibles. Si un cliente pide un vaso con 2 sabores diferentes, ¿cuántas elecciones posibles tiene?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">COMBINACIÓN (No importa el orden)</span><br>
+        Elegir chocolate y vainilla es lo mismo que vainilla y chocolate.<br>
+        C(7, 2) = (7 × 6) / (2 × 1) = 42 / 2 = <strong>21 elecciones</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">5. En una carrera de 100 metros participan 9 atletas. ¿De cuántas maneras se pueden repartir las medallas de oro, plata y bronce?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">PERMUTACIÓN (Importa el orden)</span><br>
+        El 1.º, 2.º y 3.º puesto reciben medallas distintas.<br>
+        P(9, 3) = 9 × 8 × 7 = <strong>504 maneras</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">6. Un examen tiene 6 preguntas y el estudiante debe elegir 4 cualquiera para responder. ¿De cuántas formas puede elegirlas?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">COMBINACIÓN (No importa el orden)</span><br>
+        Solo importa qué 4 preguntas escoge, no el orden.<br>
+        C(6, 4) = C(6, 2) = (6 × 5) / (2 × 1) = <strong>15 formas</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">7. ¿Cuántos números de 3 cifras distintas se pueden formar usando los dígitos {1, 2, 3, 4, 5}?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">PERMUTACIÓN (Importa el orden)</span><br>
+        El número 123 es distinto de 321.<br>
+        P(5, 3) = 5 × 4 × 3 = <strong>60 números</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">8. En una reunión asisten 10 personas y todas se saludan con un apretón de manos entre sí. ¿Cuántos apretones de manos ocurren en total?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">COMBINACIÓN (No importa el orden)</span><br>
+        Un saludo entre A y B es el mismo que entre B y A (parejas de 2).<br>
+        C(10, 2) = (10 × 9) / 2 = <strong>45 apretones</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">9. ¿De cuántas maneras distintas se pueden ordenar las letras de la palabra "SOLAR" sin repetir letras?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">PERMUTACIÓN (Importa el orden)</span><br>
+        Son 5 letras todas distintas.<br>
+        P(5, 5) = 5! = 5 × 4 × 3 × 2 × 1 = <strong>120 palabras</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="ejercicio">
+    <div class="enunciado">10. De una caja con 9 libros distintos, María quiere llevarse 3 para leer en vacaciones. ¿Cuántos grupos distintos de libros puede llevar?</div>
+    <details>
+      <summary>Ver solución</summary>
+      <div class="solucion">
+        <span class="etiqueta">COMBINACIÓN (No importa el orden)</span><br>
+        Los 3 libros van juntos en la mochila sin orden específico.<br>
+        C(9, 3) = (9 × 8 × 7) / (3 × 2 × 1) = 504 / 6 = <strong>84 grupos</strong>.
+      </div>
+    </details>
+  </div>
+
+  <script>
+    function toggleTodas(abrir) {
+      document.querySelectorAll('details').forEach(d => d.open = abrir);
+    }
+  </script>
+</body>
+</html>
