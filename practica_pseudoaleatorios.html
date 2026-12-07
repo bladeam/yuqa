@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 Ejercicios de Generadores Congruenciales</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 920px;
+      margin: 24px auto;
+      padding: 0 18px 40px;
+      line-height: 1.5;
+      color: #111;
+      background: #fff;
+    }
+    h1 {
+      text-align: center;
+      border-bottom: 2px solid #111;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      font-size: 1.5rem;
+    }
+    .guia {
+      background: #f5f5f5;
+      border: 1px solid #ccc;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+    .controles {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid #222;
+      background: #fff;
+      color: #111;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    button:hover {
+      background: #222;
+      color: #fff;
+    }
+    .ejercicio {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .encabezado-ej {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .titulo-ej {
+      font-weight: bold;
+      font-size: 1.02rem;
+    }
+    .badge {
+      font-size: 0.82rem;
+      font-weight: bold;
+      border: 1px solid #222;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .formula {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.12rem;
+      margin: 6px 0 10px;
+    }
+    details summary {
+      cursor: pointer;
+      color: #0b57d0;
+      font-weight: bold;
+      user-select: none;
+    }
+    .solucion {
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+    .nota-hull {
+      font-size: 0.88rem;
+      background: #f9f9f9;
+      border-left: 3px solid #222;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 5px 8px;
+    }
+    th {
+      background: #efefef;
+      font-weight: bold;
+    }
+    tr:last-child td {
+      font-weight: bold;
+      background: #f7f7f7;
+    }
+    @media print {
+      .controles { display: none; }
+      details { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>10 Ejercicios de Generadores Congruenciales (Números Pseudoaleatorios)</h1>
+
+  <div class="guia">
+    <strong>Fórmula general:</strong> <em>X<sub>n+1</sub> = (aX<sub>n</sub> + c) mod m</em> &nbsp;|&nbsp;
+    <strong>Número uniforme:</strong> <em>R<sub>n+1</sub> = X<sub>n+1</sub> / m</em><br>
+    Para cada ejercicio, construya la tabla completa indicando <em>n</em>, <em>X<sub>n</sub></em>, el cociente mixto <em>(aX<sub>n</sub> + c)/m</em>, <em>X<sub>n+1</sub></em> y <em>R<sub>n+1</sub></em> hasta verificar el período completo y el retorno a la semilla <em>X<sub>0</sub></em>.
+  </div>
+
+  <div class="controles">
+    <button onclick="toggleTodas(true)">Mostrar todas las tablas</button>
+    <button onclick="toggleTodas(false)">Ocultar tablas</button>
+    <button onclick="window.print()">Imprimir</button>
+  </div>
+
+  <div id="contenedor-ejercicios"></div>
+
+  <script>
+    const ejercicios = [
+      {
+        titulo: "Ejercicio 1 (Mixto, módulo potencia de 2)",
+        a: 5, c: 3, m: 8, x0: 1,
+        tipo: "Mixto · Período = 8",
+        criterio: "m = 8 = 2³. Como mcd(3, 8) = 1 y a − 1 = 4 es divisible por 2 y por 4, cumple Hull-Dobell y alcanza período completo P = 8."
+      },
+      {
+        titulo: "Ejercicio 2 (Mixto, módulo 10)",
+        a: 11, c: 7, m: 10, x0: 2,
+        tipo: "Mixto · Período = 10",
+        criterio: "m = 10 = 2 × 5. Como mcd(7, 10) = 1 y a − 1 = 10 es múltiplo de 2 y 5, alcanza período completo P = 10."
+      },
+      {
+        titulo: "Ejercicio 3 (Mixto, módulo 12)",
+        a: 7, c: 5, m: 12, x0: 3,
+        tipo: "Mixto · Período = 12",
+        criterio: "m = 12 = 2² × 3. Como mcd(5, 12) = 1 y a − 1 = 6 es divisible por 2 y por 3, alcanza período completo P = 12."
+      },
+      {
+        titulo: "Ejercicio 4 (Mixto, módulo 15)",
+        a: 16, c: 4, m: 15, x0: 5,
+        tipo: "Mixto · Período = 15",
+        criterio: "m = 15 = 3 × 5. Como mcd(4, 15) = 1 y a − 1 = 15 es múltiplo de 3 y 5, alcanza período completo P = 15."
+      },
+      {
+        titulo: "Ejercicio 5 (Mixto, módulo 16)",
+        a: 9, c: 5, m: 16, x0: 6,
+        tipo: "Mixto · Período = 16",
+        criterio: "m = 16 = 2⁴. Como mcd(5, 16) = 1 y a − 1 = 8 es múltiplo de 4, alcanza período completo P = 16."
+      },
+      {
+        titulo: "Ejercicio 6 (Mixto, módulo 18)",
+        a: 7, c: 11, m: 18, x0: 4,
+        tipo: "Mixto · Período = 18",
+        criterio: "m = 18 = 2 × 3². Como mcd(11, 18) = 1 y a − 1 = 6 es divisible por 2 y por 3, alcanza período completo P = 18."
+      },
+      {
+        titulo: "Ejercicio 7 (Mixto, módulo 20)",
+        a: 11, c: 9, m: 20, x0: 7,
+        tipo: "Mixto · Período = 20",
+        criterio: "m = 20 = 2² × 5. Como mcd(9, 20) = 1 y a − 1 = 10 es divisible por 2 y por 5, alcanza período completo P = 20."
+      },
+      {
+        titulo: "Ejercicio 8 (Mixto, módulo primo 17)",
+        a: 18, c: 6, m: 17, x0: 2,
+        tipo: "Mixto · Período = 17",
+        criterio: "m = 17 es primo. Como mcd(6, 17) = 1 y a − 1 = 17 es múltiplo de 17, alcanza período completo P = 17."
+      },
+      {
+        titulo: "Ejercicio 9 (Multiplicativo, módulo primo 13)",
+        a: 6, c: 0, m: 13, x0: 3,
+        tipo: "Multiplicativo · Período = 12",
+        criterio: "Generador multiplicativo (c = 0) con m = 13 primo y a = 6 (raíz primitiva módulo 13). Alcanza período máximo P = m − 1 = 12 (recorre del 1 al 12)."
+      },
+      {
+        titulo: "Ejercicio 10 (Multiplicativo, módulo primo 19)",
+        a: 2, c: 0, m: 19, x0: 5,
+        tipo: "Multiplicativo · Período = 18",
+        criterio: "Generador multiplicativo (c = 0) con m = 19 primo y a = 2 (raíz primitiva módulo 19). Alcanza período máximo P = m − 1 = 18 (recorre del 1 al 18)."
+      }
+    ];
+
+    function generarTablaHTML(ej) {
+      const { a, c, m, x0 } = ej;
+      let x = x0;
+      let filas = "";
+      let n = 0;
+
+      const exprHeader = c > 0 ? `(${a}X<sub>n</sub> + ${c})/${m}` : `(${a}X<sub>n</sub>)/${m}`;
+
+      do {
+        const num = a * x + c;
+        const entero = Math.floor(num / m);
+        const resto = num % m;
+        const cocienteMixto = `${entero} + ${resto}/${m}`;
+        const uniforme = resto === 0 ? "0" : `${resto}/${m} (${(resto / m).toFixed(4)})`;
+
+        filas += `
+          <tr>
+            <td>${n}</td>
+            <td>${x}</td>
+            <td>${cocienteMixto}</td>
+            <td>${resto}</td>
+            <td>${uniforme}</td>
+          </tr>
+        `;
+        x = resto;
+        n++;
+      } while (x !== x0 && n < 100);
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>n</th>
+              <th>X<sub>n</sub></th>
+              <th>${exprHeader}</th>
+              <th>X<sub>n+1</sub></th>
+              <th>Números uniformes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filas}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderizar() {
+      const cont = document.getElementById("contenedor-ejercicios");
+      cont.innerHTML = ejercicios.map(ej => {
+        const formula = ej.c > 0
+          ? `X<sub>n+1</sub> = (${ej.a}X<sub>n</sub> + ${ej.c}) mod ${ej.m} &nbsp;&nbsp;con semilla &nbsp;&nbsp;X<sub>0</sub> = ${ej.x0}`
+          : `X<sub>n+1</sub> = (${ej.a}X<sub>n</sub>) mod ${ej.m} &nbsp;&nbsp;con semilla &nbsp;&nbsp;X<sub>0</sub> = ${ej.x0}`;
+
+        return `
+          <div class="ejercicio">
+            <div class="encabezado-ej">
+              <span class="titulo-ej">${ej.titulo}</span>
+              <span class="badge">${ej.tipo}</span>
+            </div>
+            <div class="formula">${formula}</div>
+            <details>
+              <summary>Ver tabla y verificación de período</summary>
+              <div class="solucion">
+                <div class="nota-hull"><strong>Criterio de período:</strong> ${ej.criterio}</div>
+                ${generarTablaHTML(ej)}
+              </div>
+            </details>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleTodas(abrir) {
+      document.querySelectorAll("details").forEach(d => d.open = abrir);
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
