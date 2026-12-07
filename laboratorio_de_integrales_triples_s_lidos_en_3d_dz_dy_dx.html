@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Integrales Triples — Sólidos en 3D (dz dy dx)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef2f6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #dfe5ee;
+      --border-strong: #cbd5e1;
+
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-blue-soft: #eff6ff;
+
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --teal-border: #5eead4;
+
+      --coral: #ef4444;
+      --coral-soft: #fef2f2;
+      --coral-border: #fca5a5;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    .math-font {
+      font-family: var(--font-math);
+    }
+
+    .mono-font {
+      font-family: var(--font-mono);
+    }
+
+    /* TOP HEADER */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-badge {
+      width: 2.55rem;
+      height: 2.55rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 1.45rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .pill-3d {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid #bfdbfe;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-light);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .metrics-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 0.52rem;
+      height: 0.52rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-ok { background: #10b981; }
+    .dot-err { background: #ef4444; }
+    .dot-streak { background: #f59e0b; }
+
+    .btn-header {
+      padding: 0.42rem 0.7rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-header:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-header.danger:hover {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: var(--coral-border);
+    }
+
+    /* PROGRESS & SELECTOR STRIP */
+    .progress-strip {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-strip-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.45rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .progress-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 260px;
+      height: 0.48rem;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--teal));
+      transition: width 0.25s ease;
+    }
+
+    .selector-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .problem-select {
+      padding: 0.34rem 0.55rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 310px;
+    }
+
+    /* MAIN WORKSPACE */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1080px) {
+      main {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 0.8rem 1.05rem;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfd;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .level-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 0.5rem;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+
+    .card-head h2 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .problem-desc-box {
+      padding: 0.8rem 1.05rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .problem-desc-box p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .surface-legend {
+      margin-top: 0.55rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .surf-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .swatch {
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* CAMERA PRESETS BAR */
+    .camera-toolbar {
+      padding: 0.55rem 1.05rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .cam-btn {
+      padding: 0.28rem 0.55rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .cam-btn:hover {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: #93c5fd;
+    }
+
+    .axis-key {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* 3D VIEWPORT */
+    .viewport-wrap {
+      padding: 0.75rem;
+      background: #ffffff;
+    }
+
+    .viewport-box {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .viewport-box:active {
+      cursor: grabbing;
+    }
+
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viewport-overlay-tl {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.6rem;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .viewport-overlay-br {
+      position: absolute;
+      bottom: 0.6rem;
+      right: 0.6rem;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.72rem;
+      pointer-events: none;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      background: #f8fafc;
+      color: var(--text-muted);
+      gap: 0.5rem;
+    }
+
+    /* VERTICAL PROBE (Z) CONTROLS */
+    .probe-bar {
+      padding: 0.75rem 1.05rem;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .probe-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .btn-probe {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 0.6rem;
+      border: none;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-probe:hover {
+      background: #047857;
+    }
+
+    .probe-info {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .probe-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 540px) {
+      .probe-sliders {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .slider-item input[type="range"] {
+      flex: 1;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* RIGHT COLUMN: TRIPLE INTEGRAL NOTATION & CONTROLS */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-body {
+      padding: 1.05rem;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+      gap: 0.5rem;
+    }
+
+    .step-chip {
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 0.45rem;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .legend-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.7rem;
+    }
+
+    @media (max-width: 480px) {
+      .legend-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lg-box {
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.55rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .lg-x { background: var(--purple-soft); border: 1px solid var(--purple-border); color: #4c1d95; }
+    .lg-y { background: var(--teal-soft); border: 1px solid var(--teal-border); color: #115e59; }
+    .lg-z { background: var(--accent-blue-soft); border: 1px solid #bfdbfe; color: #1e3a8a; }
+
+    /* TRIPLE INTEGRAL VISUAL BOX */
+    .triple-stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 0.95rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .triple-expr {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      user-select: none;
+    }
+
+    .int-block {
+      display: flex;
+      align-items: center;
+    }
+
+    .int-symbol {
+      width: 1.95rem;
+      height: 7.4rem;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .bounds-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 7.4rem;
+      margin-left: -0.15rem;
+    }
+
+    .bound-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .bound-lbl {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .lbl-x { color: var(--purple); }
+    .lbl-y { color: var(--teal); }
+    .lbl-z-top { color: var(--accent-blue); }
+    .lbl-z-bot { color: var(--coral); }
+
+    .bound-input {
+      font-family: var(--font-mono);
+      height: 2rem;
+      padding: 0 0.35rem;
+      border-radius: 0.5rem;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .w-const { width: 3.5rem; }
+    .w-xy { width: 5.3rem; }
+
+    .in-x { border-color: var(--purple-border); }
+    .in-x:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+
+    .in-y { border-color: var(--teal-border); }
+    .in-y:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15); }
+
+    .in-z-top { border-color: #93c5fd; }
+    .in-z-top:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+    .in-z-bot { border-color: var(--coral-border); }
+    .in-z-bot:focus { outline: none; border-color: var(--coral); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+
+    .bound-input.ok {
+      border-color: #10b981 !important;
+      background: var(--emerald-soft) !important;
+      color: #065f46 !important;
+    }
+
+    .bound-input.err {
+      border-color: #ef4444 !important;
+      background: var(--coral-soft) !important;
+      color: #991b1b !important;
+    }
+
+    .diff-tail {
+      font-family: var(--font-math);
+      font-size: 1.18rem;
+      font-weight: 700;
+      padding-left: 0.3rem;
+      white-space: nowrap;
+    }
+
+    /* KEYPAD */
+    .keypad-box {
+      margin-top: 0.8rem;
+    }
+
+    .keypad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.71rem;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.32rem;
+    }
+
+    .k-btn {
+      padding: 0.36rem 0.2rem;
+      border-radius: 0.48rem;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .k-btn:hover {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: #bfdbfe;
+    }
+
+    .k-btn.clear-btn {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: var(--coral-border);
+      font-family: var(--font-sans);
+    }
+
+    /* ACTION BUTTONS */
+    .btn-actions {
+      margin-top: 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.6rem 0.9rem;
+      border-radius: 0.7rem;
+      border: none;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-ghost-act {
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-hint-act {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid var(--amber-border);
+    }
+
+    .btn-sol-act {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* FEEDBACK PANEL */
+    .feedback-panel {
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 0.7rem;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback-panel.show { display: block; }
+    .fb-ok { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: #064e3b; }
+    .fb-err { background: var(--coral-soft); border: 1px solid var(--coral-border); color: #7f1d1d; }
+    .fb-hint { background: var(--amber-soft); border: 1px solid var(--amber-border); color: #78350f; }
+    .fb-sol { background: var(--accent-blue-soft); border: 1px solid #bfdbfe; color: #1e3a8a; }
+
+    /* FOOTER NAV & GUIDE */
+    .nav-card {
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .btn-step {
+      padding: 0.48rem 0.85rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-step.next {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-step:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    details.theory-box summary {
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .theory-body {
+      padding: 0.7rem 1rem 0.95rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 0.95rem;
+      max-width: 370px;
+      width: 100%;
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">∭</div>
+        <div>
+          <div class="brand-title-line">
+            <h1>Laboratorio de Integrales Triples — Sólidos en 3D (<span class="math-font" style="font-style:italic;">dz dy dx</span>)</h1>
+            <span class="pill-3d">3D · 30 Ejercicios</span>
+          </div>
+          <p>Identifica <span class="mono-font">a ≤ x ≤ b</span>, <span class="mono-font">g₁(x) ≤ y ≤ g₂(x)</span> y <span class="mono-font">u₁(x,y) ≤ z ≤ u₂(x,y)</span></p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="metrics-pill">
+          <span><span class="dot dot-ok"></span> Aciertos: <strong id="m-correct" style="color:#047857;">0</strong></span>
+          <span style="color:#cbd5e1;">|</span>
+          <span><span class="dot dot-err"></span> Errores: <strong id="m-wrong" style="color:#b91c1c;">0</strong></span>
+          <span style="color:#cbd5e1;">|</span>
+          <span><span class="dot dot-streak"></span> Racha: <strong id="m-streak" style="color:#b45309;">0</strong></span>
+        </div>
+        <button id="btn-shuffle" type="button" class="btn-header">🔀 Mezclar</button>
+        <button id="btn-reset" type="button" class="btn-header danger">🗑️ Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE PROGRESO Y SELECTOR -->
+    <div class="progress-strip">
+      <div class="progress-strip-inner">
+        <div class="progress-left">
+          <span id="progress-label" style="font-size:0.75rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">
+            Progreso: 0 / 30 (0%)
+          </span>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <label for="problem-selector" style="font-size:0.74rem; font-weight:700; color:var(--text-light);">Ejercicio:</label>
+          <select id="problem-selector" class="problem-select"></select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL -->
+  <main>
+    <!-- COLUMNA IZQUIERDA: ESCENA 3D Y SONDA VERTICAL EN Z -->
+    <section class="card">
+      <div class="card-head">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span id="level-badge" class="level-badge">Nivel 1 · Cajas y Prismas</span>
+          <h2 id="problem-heading">Ejercicio 1 de 30</h2>
+        </div>
+        <span id="solid-tag" style="font-size:0.75rem; font-weight:700; color:var(--text-light);">Sólido acotado E</span>
+      </div>
+
+      <div class="problem-desc-box">
+        <p id="problem-statement"></p>
+        <div id="surface-legend" class="surface-legend"></div>
+      </div>
+
+      <!-- PRESETS DE CÁMARA Y CLAVE DE EJES -->
+      <div class="camera-toolbar">
+        <div class="preset-btns">
+          <button type="button" class="cam-btn" data-cam="iso">Isométrica</button>
+          <button type="button" class="cam-btn" data-cam="xy">XY (Planta)</button>
+          <button type="button" class="cam-btn" data-cam="xz">XZ (Frente)</button>
+          <button type="button" class="cam-btn" data-cam="yz">YZ (Perfil)</button>
+          <button type="button" class="cam-btn" data-cam="reset">Reset</button>
+        </div>
+
+        <div class="axis-key mono-font">
+          <span style="color:#dc2626;">● X</span>
+          <span style="color:#16a34a;">● Y</span>
+          <span style="color:#2563eb;">● Z</span>
+        </div>
+      </div>
+
+      <!-- LIENZO 3D -->
+      <div class="viewport-wrap">
+        <div id="viewport-box" class="viewport-box">
+          <canvas id="three-canvas"></canvas>
+          <div class="viewport-overlay-tl">
+            Arrastra para rotar · Rueda para zoom
+          </div>
+          <div id="probe-coords-readout" class="viewport-overlay-br mono-font">
+            Sonda: (x, y) | z ∈ [u₁, u₂]
+          </div>
+          <div id="webgl-fallback" class="webgl-fallback">
+            <strong>No se pudo iniciar WebGL en este navegador.</strong>
+            <span>Activa la aceleración gráfica o usa un navegador compatible con WebGL para ver el sólido en 3D.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLES DE SONDA VERTICAL (Z) -->
+      <div class="probe-bar">
+        <div class="probe-top-row">
+          <button id="btn-probe-anim" type="button" class="btn-probe">
+            ▶ <span id="probe-anim-label">Animar Sonda (z)</span>
+          </button>
+          <span class="probe-info">
+            La sonda sube desde <strong style="color:var(--coral);">piso z = u₁(x,y)</strong> hasta <strong style="color:var(--accent-blue);">techo z = u₂(x,y)</strong>
+          </span>
+        </div>
+
+        <div class="probe-sliders">
+          <div class="slider-item">
+            <span style="color:var(--purple);">x:</span>
+            <input id="probe-x-slider" type="range" min="0" max="100" value="50" />
+            <span id="probe-x-val" class="mono-font" style="width:3.4rem; text-align:right;">0.00</span>
+          </div>
+          <div class="slider-item">
+            <span style="color:var(--teal);">y:</span>
+            <input id="probe-y-slider" type="range" min="0" max="100" value="50" />
+            <span id="probe-y-val" class="mono-font" style="width:3.4rem; text-align:right;">0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: NOTACIÓN DE INTEGRAL TRIPLE Y VALIDACIÓN -->
+    <section class="right-panel">
+      <div class="card">
+        <div class="panel-body">
+          <div class="panel-title-row">
+            <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.92rem; font-weight:800;">
+              <span class="step-chip">1</span>
+              <span>Límites de la Integral Triple</span>
+            </div>
+            <span class="mono-font" style="font-size:0.74rem; font-weight:700; background:var(--bg-subtle); padding:0.2rem 0.5rem; border-radius:0.45rem;">
+              dz dy dx
+            </span>
+          </div>
+
+          <div class="legend-grid-3">
+            <div class="lg-box lg-x">
+              <div><strong>1.ª (Externa)</strong></div>
+              <div>Constantes <span class="mono-font">a</span> a <span class="mono-font">b</span></div>
+            </div>
+            <div class="lg-box lg-y">
+              <div><strong>2.ª (Media)</strong></div>
+              <div><span class="mono-font">g₁(x)</span> a <span class="mono-font">g₂(x)</span></div>
+            </div>
+            <div class="lg-box lg-z">
+              <div><strong>3.ª (Interna)</strong></div>
+              <div>Piso <span class="mono-font">u₁</span> a techo <span class="mono-font">u₂</span></div>
+            </div>
+          </div>
+
+          <!-- NOTACIÓN VISUAL DE INTEGRAL TRIPLE CON 6 CASILLAS -->
+          <div class="triple-stage">
+            <div class="triple-expr">
+
+              <!-- INTEGRAL 1: X (a .. b) -->
+              <div class="int-block">
+                <svg class="int-symbol" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+                <div class="bounds-col">
+                  <div class="bound-wrap">
+                    <label for="in-b" class="bound-lbl lbl-x">x sup (b)</label>
+                    <input id="in-b" type="text" autocomplete="off" spellcheck="false" placeholder="b" class="bound-input w-const in-x" />
+                  </div>
+                  <div class="bound-wrap">
+                    <input id="in-a" type="text" autocomplete="off" spellcheck="false" placeholder="a" class="bound-input w-const in-x" />
+                    <label for="in-a" class="bound-lbl lbl-x">x inf (a)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTEGRAL 2: Y (g1(x) .. g2(x)) -->
+              <div class="int-block">
+                <svg class="int-symbol" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+                <div class="bounds-col">
+                  <div class="bound-wrap">
+                    <label for="in-g2" class="bound-lbl lbl-y">y sup g₂(x)</label>
+                    <input id="in-g2" type="text" autocomplete="off" spellcheck="false" placeholder="g₂(x)" class="bound-input w-xy in-y" />
+                  </div>
+                  <div class="bound-wrap">
+                    <input id="in-g1" type="text" autocomplete="off" spellcheck="false" placeholder="g₁(x)" class="bound-input w-xy in-y" />
+                    <label for="in-g1" class="bound-lbl lbl-y">y inf g₁(x)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTEGRAL 3: Z (u1(x,y) .. u2(x,y)) -->
+              <div class="int-block">
+                <svg class="int-symbol" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+                <div class="bounds-col">
+                  <div class="bound-wrap">
+                    <label for="in-u2" class="bound-lbl lbl-z-top">z sup u₂(x,y)</label>
+                    <input id="in-u2" type="text" autocomplete="off" spellcheck="false" placeholder="u₂(x,y)" class="bound-input w-xy in-z-top" />
+                  </div>
+                  <div class="bound-wrap">
+                    <input id="in-u1" type="text" autocomplete="off" spellcheck="false" placeholder="u₁(x,y)" class="bound-input w-xy in-z-bot" />
+                    <label for="in-u1" class="bound-lbl lbl-z-bot">z inf u₁(x,y)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DIFERENCIALES dz dy dx -->
+              <div class="diff-tail">
+                <span style="font-style:italic;">f</span>
+                <span style="color:var(--accent-blue);">dz</span>
+                <span style="color:var(--teal);">dy</span>
+                <span style="color:var(--purple);">dx</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TECLADO RÁPIDO -->
+          <div class="keypad-box">
+            <div class="keypad-top">
+              <span style="color:var(--text-light); font-weight:600;">Teclado rápido:</span>
+              <span id="active-target-label" style="color:var(--accent-blue); font-weight:700;">Casilla: x inf (a)</span>
+            </div>
+            <div class="keypad-grid">
+              <button type="button" class="k-btn" data-ins="x">x</button>
+              <button type="button" class="k-btn" data-ins="y">y</button>
+              <button type="button" class="k-btn" data-ins="^2">^2</button>
+              <button type="button" class="k-btn" data-ins="sqrt()">sqrt()</button>
+              <button type="button" class="k-btn" data-ins="-">−</button>
+              <button type="button" class="k-btn" data-ins="+">+</button>
+              <button type="button" class="k-btn" data-ins="/">/</button>
+              <button type="button" class="k-btn" data-ins="(">(</button>
+              <button type="button" class="k-btn" data-ins=")">)</button>
+              <button type="button" class="k-btn" data-ins="1">1</button>
+              <button type="button" class="k-btn" data-ins="2">2</button>
+              <button type="button" class="k-btn clear-btn" data-act="clear">Borrar</button>
+            </div>
+          </div>
+
+          <!-- BOTONES DE VERIFICACIÓN -->
+          <div class="btn-actions">
+            <button id="btn-verify" type="button" class="btn-primary">✓ Verificar límites</button>
+            <button id="btn-hint" type="button" class="btn-ghost-act btn-hint-act">💡 Ver pista</button>
+            <button id="btn-solution" type="button" class="btn-ghost-act btn-sol-act">Mostrar solución</button>
+          </div>
+
+          <!-- RETROALIMENTACIÓN -->
+          <div id="feedback-panel" class="feedback-panel"></div>
+        </div>
+      </div>
+
+      <!-- ANTERIOR / SIGUIENTE -->
+      <div class="card nav-card">
+        <button id="btn-prev" type="button" class="btn-step">← Anterior</button>
+        <span id="nav-counter" style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Ejercicio 1 / 30</span>
+        <button id="btn-next" type="button" class="btn-step next">Siguiente →</button>
+      </div>
+
+      <!-- GUÍA RÁPIDA DE INTEGRALES TRIPLES -->
+      <details class="card theory-box">
+        <summary>
+          <span>📘 Guía rápida: Orden dz dy dx en 3D</span>
+          <span style="color:var(--text-light);">▼</span>
+        </summary>
+        <div class="theory-body">
+          <p>
+            En una integral triple de tipo <span class="mono-font" style="font-weight:700;">dz dy dx</span>:
+          </p>
+          <div class="mono-font" style="background:var(--bg-subtle); padding:0.45rem; border-radius:0.5rem; text-align:center; font-size:0.76rem; font-weight:700;">
+            a ≤ x ≤ b, &nbsp; g₁(x) ≤ y ≤ g₂(x), &nbsp; u₁(x,y) ≤ z ≤ u₂(x,y)
+          </div>
+          <p>1. <strong>Z (piso a techo):</strong> para un punto <span class="mono-font">(x, y)</span> dentro de la proyección en XY, <span class="mono-font">u₁(x,y)</span> es la superficie inferior y <span class="mono-font">u₂(x,y)</span> es la superficie superior.</p>
+          <p>2. <strong>Y y X (sombra en XY):</strong> proyecta el sólido en el plano <span class="mono-font">xy</span>; <span class="mono-font">g₁(x)</span> y <span class="mono-font">g₂(x)</span> acotan <span class="mono-font">y</span>, y las constantes <span class="mono-font">a, b</span> acotan <span class="mono-font">x</span>.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- MODAL DE REINICIO -->
+  <div id="reset-modal" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="font-size:0.98rem; font-weight:800;">Reiniciar progreso</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem;">¿Deseas limpiar tus respuestas y contadores de los 30 ejercicios 3D?</p>
+      <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button id="cancel-reset" type="button" class="btn-step">Cancelar</button>
+        <button id="confirm-reset" type="button" class="btn-step" style="background:var(--coral); color:#fff; border-color:var(--coral);">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * BANCO DE 30 EJERCICIOS DE INTEGRALES TRIPLES EN 3D (ORDEN dz dy dx)
+     * Organizados en 5 niveles de 6 problemas cada uno:
+     *  - Nivel 1 (1-6): Paralelepípedos / cajas y prismas rectangulares
+     *  - Nivel 2 (7-12): Prismas triangulares y cuñas inclinadas
+     *  - Nivel 3 (13-18): Techos planos inclinados sobre regiones en xy
+     *  - Nivel 4 (19-24): Paraboloides (z = x^2 + y^2, z = 4 - x^2 - y^2) y superficies curvas
+     *  - Nivel 5 (25-30): Regiones circulares/semicirculares en xy y sólidos compuestos
+     * ============================================================================
+     */
+    const TRIPLE_PROBLEMS = [
+      // --- NIVEL 1: CAJAS Y PRISMAS RECTANGULARES (1 - 6) ---
+      {
+        id: 1, level: "Nivel 1 · Cajas y Prismas", title: "Caja en el primer octante",
+        statement: "Sólido rectangular acotado por x = 0, x = 2, y = 0, y = 3, z = 0 y z = 2.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "3", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => 0, g2Fn: (x) => 3, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,2]×[0,3]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4, yMin: -1, yMax: 5, zMin: -1, zMax: 4 },
+        hint: "Todos los límites son constantes: x va de 0 a 2, y de 0 a 3, y z de 0 a 2.",
+        explanation: "Es un paralelepípedo [0,2]×[0,3]×[0,2]: a=0, b=2, g₁=0, g₂=3, u₁=0, u₂=2."
+      },
+      {
+        id: 2, level: "Nivel 1 · Cajas y Prismas", title: "Cubo simétrico desplazado en z",
+        statement: "Sólido con -1 ≤ x ≤ 1, 0 ≤ y ≤ 2 y 1 ≤ z ≤ 3.",
+        a: -1, b: 1, g1Expr: "0", g2Expr: "2", u1Expr: "1", u2Expr: "3",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => 1, u2Fn: (x, y) => 3,
+        legend: [
+          { label: "Techo z = 3", color: "#2563eb" },
+          { label: "Piso z = 1", color: "#ef4444" },
+          { label: "Base [-1,1]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -2.5, xMax: 2.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 4.5 },
+        hint: "El piso está en z = 1 y el techo en z = 3. En xy, x ∈ [-1, 1] y y ∈ [0, 2].",
+        explanation: "Límites constantes: x ∈ [-1, 1], y ∈ [0, 2], z ∈ [1, 3]."
+      },
+      {
+        id: 3, level: "Nivel 1 · Cajas y Prismas", title: "Prisma rectangular con base negativa en y",
+        statement: "Sólido acotado por 0 ≤ x ≤ 3, -2 ≤ y ≤ 1 y 0 ≤ z ≤ 2.",
+        a: 0, b: 3, g1Expr: "-2", g2Expr: "1", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => -2, g2Fn: (x) => 1, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,3]×[-2,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4.5, yMin: -3.5, yMax: 2.5, zMin: -1, zMax: 3.5 },
+        hint: "Fíjate en la coordenada y: empieza en -2 y llega hasta 1.",
+        explanation: "x va de 0 a 3, y va de -2 a 1, y z va de 0 a 2."
+      },
+      {
+        id: 4, level: "Nivel 1 · Cajas y Prismas", title: "Caja con piso no nulo z = 2",
+        statement: "Región tridimensional con 1 ≤ x ≤ 3, 1 ≤ y ≤ 3 y 2 ≤ z ≤ 4.",
+        a: 1, b: 3, g1Expr: "1", g2Expr: "3", u1Expr: "2", u2Expr: "4",
+        g1Fn: (x) => 1, g2Fn: (x) => 3, u1Fn: (x, y) => 2, u2Fn: (x, y) => 4,
+        legend: [
+          { label: "Techo z = 4", color: "#2563eb" },
+          { label: "Piso z = 2", color: "#ef4444" },
+          { label: "Base [1,3]×[1,3]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -0.5, xMax: 4.5, yMin: -0.5, yMax: 4.5, zMin: -0.5, zMax: 5 },
+        hint: "El cubo está elevado sobre el plano z = 2 hasta z = 4.",
+        explanation: "x ∈ [1, 3], y ∈ [1, 3] y z ∈ [2, 4]."
+      },
+      {
+        id: 5, level: "Nivel 1 · Cajas y Prismas", title: "Franja vertical entre z = -1 y z = 2",
+        statement: "Sólido con 0 ≤ x ≤ 2, 0 ≤ y ≤ 2 y -1 ≤ z ≤ 2.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "-1", u2Expr: "2",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => -1, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = -1", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -2.5, zMax: 3.5 },
+        hint: "La sonda vertical atraviesa el plano xy desde z = -1 hasta z = 2.",
+        explanation: "a=0, b=2, g₁=0, g₂=2, u₁=-1, u₂=2."
+      },
+      {
+        id: 6, level: "Nivel 1 · Cajas y Prismas", title: "Prisma alargado en x",
+        statement: "Sólido acotado por 0 ≤ x ≤ 4, 0 ≤ y ≤ 1 y 0 ≤ z ≤ 3.",
+        a: 0, b: 4, g1Expr: "0", g2Expr: "1", u1Expr: "0", u2Expr: "3",
+        g1Fn: (x) => 0, g2Fn: (x) => 1, u1Fn: (x, y) => 0, u2Fn: (x, y) => 3,
+        legend: [
+          { label: "Techo z = 3", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,4]×[0,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 5.5, yMin: -1, yMax: 2.5, zMin: -1, zMax: 4.5 },
+        hint: "x va de 0 a 4, y de 0 a 1, y z de 0 a 3.",
+        explanation: "x ∈ [0, 4], y ∈ [0, 1] y z ∈ [0, 3]."
+      },
+
+      // --- NIVEL 2: PRISMAS TRIANGULARES Y CUÑAS (7 - 12) ---
+      {
+        id: 7, level: "Nivel 2 · Prismas y Cuñas", title: "Prisma triangular sobre y = x",
+        statement: "Base triangular en xy dada por 0 ≤ x ≤ 3 y 0 ≤ y ≤ x, con altura de z = 0 a z = 2.",
+        a: 0, b: 3, g1Expr: "0", g2Expr: "x", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => 0, g2Fn: (x) => x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "y = x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4.5, yMin: -1, yMax: 4.5, zMin: -1, zMax: 3.5 },
+        hint: "En la base xy, y sube desde 0 hasta x, mientras x va de 0 a 3. z va de 0 a 2.",
+        explanation: "0 ≤ x ≤ 3, 0 ≤ y ≤ x, y 0 ≤ z ≤ 2."
+      },
+      {
+        id: 8, level: "Nivel 2 · Prismas y Cuñas", title: "Prisma triangular bajo y = 4 - x",
+        statement: "Base triangular 0 ≤ x ≤ 4, 0 ≤ y ≤ 4 - x, acotada verticalmente entre z = 0 y z = 2.",
+        a: 0, b: 4, g1Expr: "0", g2Expr: "4 - x", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => 0, g2Fn: (x) => 4 - x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "y = 4 - x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 5.5, yMin: -1, yMax: 5.5, zMin: -1, zMax: 3.5 },
+        hint: "La frontera superior en xy es la recta y = 4 - x, con x en [0, 4].",
+        explanation: "x ∈ [0, 4], 0 ≤ y ≤ 4 - x, y 0 ≤ z ≤ 2."
+      },
+      {
+        id: 9, level: "Nivel 2 · Prismas y Cuñas", title: "Cuña bajo el plano z = x",
+        statement: "Sólido sobre el rectángulo [0, 3] × [0, 2] en xy, entre el piso z = 0 y el plano inclinado z = x.",
+        a: 0, b: 3, g1Expr: "0", g2Expr: "2", u1Expr: "0", u2Expr: "x",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => 0, u2Fn: (x, y) => x,
+        legend: [
+          { label: "Plano techo z = x", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,3]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4.5, yMin: -1, yMax: 3.5, zMin: -1, zMax: 4 },
+        hint: "La base en xy es rectangular (0 ≤ x ≤ 3, 0 ≤ y ≤ 2), pero el techo sube según z = x.",
+        explanation: "x ∈ [0, 3], y ∈ [0, 2], y 0 ≤ z ≤ x."
+      },
+      {
+        id: 10, level: "Nivel 2 · Prismas y Cuñas", title: "Cuña bajo el plano z = y",
+        statement: "Sólido sobre [0, 2] × [0, 3] en xy, acotado abajo por z = 0 y arriba por z = y.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "3", u1Expr: "0", u2Expr: "y",
+        g1Fn: (x) => 0, g2Fn: (x) => 3, u1Fn: (x, y) => 0, u2Fn: (x, y) => y,
+        legend: [
+          { label: "Plano techo z = y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,2]×[0,3]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 4.5, zMin: -1, zMax: 4 },
+        hint: "El techo inclinado depende de y: z = y.",
+        explanation: "x ∈ [0, 2], y ∈ [0, 3], y 0 ≤ z ≤ y."
+      },
+      {
+        id: 11, level: "Nivel 2 · Prismas y Cuñas", title: "Cuña entre z = x y z = 3",
+        statement: "Región sobre [0, 3] × [0, 2] en xy, comprendida entre el piso z = x y el techo z = 3.",
+        a: 0, b: 3, g1Expr: "0", g2Expr: "2", u1Expr: "x", u2Expr: "3",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => x, u2Fn: (x, y) => 3,
+        legend: [
+          { label: "Techo z = 3", color: "#2563eb" },
+          { label: "Piso inclinado z = x", color: "#ef4444" },
+          { label: "Base [0,3]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 4.2 },
+        hint: "Aquí el piso es inclinado (z = x) y el techo es horizontal (z = 3).",
+        explanation: "0 ≤ x ≤ 3, 0 ≤ y ≤ 2, y x ≤ z ≤ 3."
+      },
+      {
+        id: 12, level: "Nivel 2 · Prismas y Cuñas", title: "Prisma entre dos rectas en xy",
+        statement: "Base en xy dada por 0 ≤ x ≤ 2 y x ≤ y ≤ 2x, con 0 ≤ z ≤ 2.",
+        a: 0, b: 2, g1Expr: "x", g2Expr: "2*x", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => x, g2Fn: (x) => 2 * x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "y = x y y = 2x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 5, zMin: -1, zMax: 3.5 },
+        hint: "En xy, y va desde x hasta 2x para x en [0, 2].",
+        explanation: "x ∈ [0, 2], x ≤ y ≤ 2x, y 0 ≤ z ≤ 2."
+      },
+
+      // --- NIVEL 3: TECHOS PLANOS INCLINADOS Y TETRAEDROS (13 - 18) ---
+      {
+        id: 13, level: "Nivel 3 · Planos y Tetraedros", title: "Sólido bajo z = x + y en rectángulo",
+        statement: "Sólido sobre [0, 2] × [0, 2] en xy, desde z = 0 hasta el plano z = x + y.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "0", u2Expr: "x + y",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => 0, u2Fn: (x, y) => x + y,
+        legend: [
+          { label: "Plano z = x + y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -1, zMax: 5 },
+        hint: "El techo es el plano inclinado z = x + y, con base cuadrada [0,2]×[0,2].",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2, y 0 ≤ z ≤ x + y."
+      },
+      {
+        id: 14, level: "Nivel 3 · Planos y Tetraedros", title: "Tetraedro bajo x + y + z = 2",
+        statement: "Tetraedro en el primer octante acotado por z = 0 y el plano x + y + z = 2 (es decir z = 2 - x - y).",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2 - x", u1Expr: "0", u2Expr: "2 - x - y",
+        g1Fn: (x) => 0, g2Fn: (x) => 2 - x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2 - x - y,
+        legend: [
+          { label: "Plano z = 2 - x - y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Proyección y = 2 - x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -0.8, xMax: 3, yMin: -0.8, yMax: 3, zMin: -0.8, zMax: 3 },
+        hint: "Haciendo z = 0 en x + y + z = 2 queda la región triangular 0 ≤ x ≤ 2, 0 ≤ y ≤ 2 - x. El techo es z = 2 - x - y.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2 - x, y 0 ≤ z ≤ 2 - x - y."
+      },
+      {
+        id: 15, level: "Nivel 3 · Planos y Tetraedros", title: "Tetraedro bajo x + y + z = 3",
+        statement: "Tetraedro en el primer octante limitado por los planos coordenados y x + y + z = 3.",
+        a: 0, b: 3, g1Expr: "0", g2Expr: "3 - x", u1Expr: "0", u2Expr: "3 - x - y",
+        g1Fn: (x) => 0, g2Fn: (x) => 3 - x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 3 - x - y,
+        legend: [
+          { label: "Plano z = 3 - x - y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Proyección y = 3 - x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 4, yMin: -1, yMax: 4, zMin: -1, zMax: 4 },
+        hint: "Despeja z = 3 - x - y y proyecta sobre xy haciendo z = 0 (y va de 0 a 3 - x, x de 0 a 3).",
+        explanation: "0 ≤ x ≤ 3, 0 ≤ y ≤ 3 - x, y 0 ≤ z ≤ 3 - x - y."
+      },
+      {
+        id: 16, level: "Nivel 3 · Planos y Tetraedros", title: "Sólido entre z = 1 y z = 1 + x + y",
+        statement: "Región sobre [0, 2] × [0, 1] en xy, desde el piso z = 1 hasta el techo z = 1 + x + y.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "1", u1Expr: "1", u2Expr: "1 + x + y",
+        g1Fn: (x) => 0, g2Fn: (x) => 1, u1Fn: (x, y) => 1, u2Fn: (x, y) => 1 + x + y,
+        legend: [
+          { label: "Techo z = 1 + x + y", color: "#2563eb" },
+          { label: "Piso z = 1", color: "#ef4444" },
+          { label: "Base [0,2]×[0,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 2.5, zMin: -0.5, zMax: 5 },
+        hint: "El piso es z = 1 y el techo es z = 1 + x + y.",
+        explanation: "x ∈ [0, 2], y ∈ [0, 1], y 1 ≤ z ≤ 1 + x + y."
+      },
+      {
+        id: 17, level: "Nivel 3 · Planos y Tetraedros", title: "Cuña inclinada sobre triángulo",
+        statement: "Base en xy dada por 0 ≤ x ≤ 2 y 0 ≤ y ≤ x; piso z = 0 y techo z = x + y.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "x", u1Expr: "0", u2Expr: "x + y",
+        g1Fn: (x) => 0, g2Fn: (x) => x, u1Fn: (x, y) => 0, u2Fn: (x, y) => x + y,
+        legend: [
+          { label: "Techo z = x + y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Triángulo 0 ≤ y ≤ x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -1, zMax: 5 },
+        hint: "x ∈ [0, 2], y ∈ [0, x], y el techo es z = x + y.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ x, y 0 ≤ z ≤ x + y."
+      },
+      {
+        id: 18, level: "Nivel 3 · Planos y Tetraedros", title: "Entre planos z = y y z = 4 - x",
+        statement: "Sólido sobre [0, 2] × [0, 2] en xy, con piso z = y y techo z = 4 - x.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "y", u2Expr: "4 - x",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => y, u2Fn: (x, y) => 4 - x,
+        legend: [
+          { label: "Techo z = 4 - x", color: "#2563eb" },
+          { label: "Piso z = y", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 5 },
+        hint: "En [0, 2]×[0, 2], 4 - x ≥ 2 ≥ y, así que el piso es z = y y el techo es z = 4 - x.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2, y y ≤ z ≤ 4 - x."
+      },
+
+      // --- NIVEL 4: PARABOLOIDES Y SUPERFICIES CURVAS (19 - 24) ---
+      {
+        id: 19, level: "Nivel 4 · Paraboloides", title: "Bajo el paraboloide z = x² + y² en cuadrado",
+        statement: "Sólido sobre [-1, 1] × [-1, 1] en xy, desde z = 0 hasta el paraboloide z = x² + y².",
+        a: -1, b: 1, g1Expr: "-1", g2Expr: "1", u1Expr: "0", u2Expr: "x^2 + y^2",
+        g1Fn: (x) => -1, g2Fn: (x) => 1, u1Fn: (x, y) => 0, u2Fn: (x, y) => x * x + y * y,
+        legend: [
+          { label: "Paraboloide z = x² + y²", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [-1,1]×[-1,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: -0.5, zMax: 2.5 },
+        hint: "La base en xy es el cuadrado [-1, 1] × [-1, 1]; el techo es z = x^2 + y^2.",
+        explanation: "-1 ≤ x ≤ 1, -1 ≤ y ≤ 1, y 0 ≤ z ≤ x² + y²."
+      },
+      {
+        id: 20, level: "Nivel 4 · Paraboloides", title: "Paraboloide invertido z = 4 - x² - y²",
+        statement: "Sólido sobre [-1, 1] × [-1, 1] en xy, entre el piso z = 0 y el paraboloide z = 4 - x² - y².",
+        a: -1, b: 1, g1Expr: "-1", g2Expr: "1", u1Expr: "0", u2Expr: "4 - x^2 - y^2",
+        g1Fn: (x) => -1, g2Fn: (x) => 1, u1Fn: (x, y) => 0, u2Fn: (x, y) => 4 - x * x - y * y,
+        legend: [
+          { label: "Techo z = 4 - x² - y²", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [-1,1]×[-1,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: -0.5, zMax: 4.5 },
+        hint: "El techo es z = 4 - x^2 - y^2 y el piso es z = 0 sobre [-1, 1]×[-1, 1].",
+        explanation: "-1 ≤ x ≤ 1, -1 ≤ y ≤ 1, y 0 ≤ z ≤ 4 - x² - y²."
+      },
+      {
+        id: 21, level: "Nivel 4 · Paraboloides", title: "Entre piso z = x² y techo z = 4",
+        statement: "Sólido sobre [0, 2] × [0, 2] en xy, acotado abajo por z = x² y arriba por z = 4.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "x^2", u2Expr: "4",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => x * x, u2Fn: (x, y) => 4,
+        legend: [
+          { label: "Techo z = 4", color: "#2563eb" },
+          { label: "Piso cilindro z = x²", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 5 },
+        hint: "En [0, 2], x² ≤ 4. El piso es z = x^2 y el techo es z = 4.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2, y x² ≤ z ≤ 4."
+      },
+      {
+        id: 22, level: "Nivel 4 · Paraboloides", title: "Entre z = x² + y² y techo plano z = 4",
+        statement: "Sólido sobre [-1, 1] × [-1, 1] en xy, desde el paraboloide z = x² + y² hasta z = 4.",
+        a: -1, b: 1, g1Expr: "-1", g2Expr: "1", u1Expr: "x^2 + y^2", u2Expr: "4",
+        g1Fn: (x) => -1, g2Fn: (x) => 1, u1Fn: (x, y) => x * x + y * y, u2Fn: (x, y) => 4,
+        legend: [
+          { label: "Techo z = 4", color: "#2563eb" },
+          { label: "Piso z = x² + y²", color: "#ef4444" },
+          { label: "Base [-1,1]×[-1,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: -0.5, zMax: 4.8 },
+        hint: "La sonda entra por el paraboloide z = x^2 + y^2 y sale por el plano z = 4.",
+        explanation: "-1 ≤ x ≤ 1, -1 ≤ y ≤ 1, y x² + y² ≤ z ≤ 4."
+      },
+      {
+        id: 23, level: "Nivel 4 · Paraboloides", title: "Sólido sobre región parabólica en xy",
+        statement: "Base en xy dada por 0 ≤ x ≤ 2 y 0 ≤ y ≤ x², con altura de z = 0 a z = 3.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "x^2", u1Expr: "0", u2Expr: "3",
+        g1Fn: (x) => 0, g2Fn: (x) => x * x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 3,
+        legend: [
+          { label: "Techo z = 3", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Frontera y = x²", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 5, zMin: -1, zMax: 4.2 },
+        hint: "En la base xy, y sube de 0 a x^2 para x entre 0 y 2; z va de 0 a 3.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ x², y 0 ≤ z ≤ 3."
+      },
+      {
+        id: 24, level: "Nivel 4 · Paraboloides", title: "Paraboloide z = y² como techo",
+        statement: "Sólido sobre [0, 2] × [0, 2] en xy, desde z = 0 hasta z = y².",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "0", u2Expr: "y^2",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => 0, u2Fn: (x, y) => y * y,
+        legend: [
+          { label: "Techo z = y²", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 4.8 },
+        hint: "x ∈ [0, 2], y ∈ [0, 2], y el techo es z = y^2.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2, y 0 ≤ z ≤ y²."
+      },
+
+      // --- NIVEL 5: REGIONES CIRCULARES EN XY Y SÓLIDOS COMPUESTOS (25 - 30) ---
+      {
+        id: 25, level: "Nivel 5 · Circulares y Compuestos", title: "Semicilindro circular en xy (radio 2)",
+        statement: "Base semicircular en xy dada por -2 ≤ x ≤ 2 y 0 ≤ y ≤ sqrt(4 - x^2), con 0 ≤ z ≤ 2.",
+        a: -2, b: 2, g1Expr: "0", g2Expr: "sqrt(4 - x^2)", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => 0, g2Fn: (x) => Math.sqrt(Math.max(0, 4 - x * x)), u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "y = √(4 - x²)", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -3, xMax: 3, yMin: -1, yMax: 3, zMin: -1, zMax: 3.5 },
+        hint: "La semicircunferencia superior de radio 2 es y = sqrt(4 - x^2), con x en [-2, 2].",
+        explanation: "-2 ≤ x ≤ 2, 0 ≤ y ≤ sqrt(4 - x²), y 0 ≤ z ≤ 2."
+      },
+      {
+        id: 26, level: "Nivel 5 · Circulares y Compuestos", title: "Cuarto de cilindro sobre z = x",
+        statement: "Base en el primer cuadrante 0 ≤ x ≤ 2 y 0 ≤ y ≤ sqrt(4 - x^2), desde z = 0 hasta z = x.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "sqrt(4 - x^2)", u1Expr: "0", u2Expr: "x",
+        g1Fn: (x) => 0, g2Fn: (x) => Math.sqrt(Math.max(0, 4 - x * x)), u1Fn: (x, y) => 0, u2Fn: (x, y) => x,
+        legend: [
+          { label: "Techo z = x", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Arco y = √(4 - x²)", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3, yMin: -1, yMax: 3, zMin: -1, zMax: 3 },
+        hint: "x va de 0 a 2, y va de 0 a sqrt(4 - x^2), y z va de 0 a x.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ sqrt(4 - x²), y 0 ≤ z ≤ x."
+      },
+      {
+        id: 27, level: "Nivel 5 · Circulares y Compuestos", title: "Entre dos paraboloides sobre [-1, 1]²",
+        statement: "Sólido sobre [-1, 1] × [-1, 1] en xy, entre el piso z = x² + y² y el techo z = 4 - x² - y².",
+        a: -1, b: 1, g1Expr: "-1", g2Expr: "1", u1Expr: "x^2 + y^2", u2Expr: "4 - x^2 - y^2",
+        g1Fn: (x) => -1, g2Fn: (x) => 1, u1Fn: (x, y) => x * x + y * y, u2Fn: (x, y) => 4 - x * x - y * y,
+        legend: [
+          { label: "Techo z = 4 - x² - y²", color: "#2563eb" },
+          { label: "Piso z = x² + y²", color: "#ef4444" },
+          { label: "Base [-1,1]×[-1,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: -0.5, zMax: 4.5 },
+        hint: "El piso es z = x^2 + y^2 y el techo es z = 4 - x^2 - y^2.",
+        explanation: "-1 ≤ x ≤ 1, -1 ≤ y ≤ 1, y x² + y² ≤ z ≤ 4 - x² - y²."
+      },
+      {
+        id: 28, level: "Nivel 5 · Circulares y Compuestos", title: "Región entre y = x² y y = 2x con z ∈ [0, 2]",
+        statement: "En xy: 0 ≤ x ≤ 2 y x² ≤ y ≤ 2x; verticalmente: 0 ≤ z ≤ 2.",
+        a: 0, b: 2, g1Expr: "x^2", g2Expr: "2*x", u1Expr: "0", u2Expr: "2",
+        g1Fn: (x) => x * x, g2Fn: (x) => 2 * x, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2,
+        legend: [
+          { label: "Techo z = 2", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "y = x² a y = 2x", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 5, zMin: -1, zMax: 3.5 },
+        hint: "En [0, 2], y va desde la parábola x^2 hasta la recta 2x.",
+        explanation: "0 ≤ x ≤ 2, x² ≤ y ≤ 2x, y 0 ≤ z ≤ 2."
+      },
+      {
+        id: 29, level: "Nivel 5 · Circulares y Compuestos", title: "Sólido con techo z = 2y sobre [0, 2]×[0, 1]",
+        statement: "Sólido sobre [0, 2] × [0, 1] en xy, desde z = 0 hasta z = 2y.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "1", u1Expr: "0", u2Expr: "2*y",
+        g1Fn: (x) => 0, g2Fn: (x) => 1, u1Fn: (x, y) => 0, u2Fn: (x, y) => 2 * y,
+        legend: [
+          { label: "Techo z = 2y", color: "#2563eb" },
+          { label: "Piso z = 0", color: "#ef4444" },
+          { label: "Base [0,2]×[0,1]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -0.8, yMax: 2.2, zMin: -0.8, zMax: 3.2 },
+        hint: "x ∈ [0, 2], y ∈ [0, 1], y el techo es z = 2y.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 1, y 0 ≤ z ≤ 2y."
+      },
+      {
+        id: 30, level: "Nivel 5 · Circulares y Compuestos", title: "Cuña entre z = x + y y z = 4",
+        statement: "Región sobre [0, 2] × [0, 2] en xy, acotada abajo por z = x + y y arriba por z = 4.",
+        a: 0, b: 2, g1Expr: "0", g2Expr: "2", u1Expr: "x + y", u2Expr: "4",
+        g1Fn: (x) => 0, g2Fn: (x) => 2, u1Fn: (x, y) => x + y, u2Fn: (x, y) => 4,
+        legend: [
+          { label: "Techo z = 4", color: "#2563eb" },
+          { label: "Piso z = x + y", color: "#ef4444" },
+          { label: "Base [0,2]×[0,2]", color: "#0d9488" }
+        ],
+        bounds3D: { xMin: -1, xMax: 3.5, yMin: -1, yMax: 3.5, zMin: -0.5, zMax: 5 },
+        hint: "En [0, 2]×[0, 2], x + y ≤ 4. El piso es z = x + y y el techo es z = 4.",
+        explanation: "0 ≤ x ≤ 2, 0 ≤ y ≤ 2, y x + y ≤ z ≤ 4."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * EVALUADOR SIMBÓLICO-NUMÉRICO PARA EXPRESIONES EN (x, y) Y CONSTANTES
+     * ============================================================================
+     */
+    function parseExprXY(raw) {
+      if (typeof raw !== "string") return null;
+      let s = raw.trim().toLowerCase();
+      if (!s) return null;
+
+      s = s
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/√\s*\(/g, "sqrt(")
+        .replace(/√\s*([a-z0-9.]+)/g, "sqrt($1)");
+
+      let prev;
+      do {
+        prev = s;
+        s = s.replace(/\|([^|]+)\|/g, "abs($1)");
+      } while (s !== prev);
+
+      s = s.replace(/\s+/g, "");
+
+      const stripped = s.replace(/\b(sqrt|abs|sin|cos|tan|exp|log|ln|pi|e)\b/g, "");
+      if (/[^0-9xyz+\-*/^().,]/.test(stripped)) return null;
+
+      const hasZ = /\bz\b/.test(stripped);
+      if (hasZ) return { fn: null, hasZ: true };
+
+      // Multiplicación implícita
+      s = s.replace(/(\d)(x|y|\(|sqrt|abs|pi|e)/g, "$1*$2");
+      s = s.replace(/(x|y|\))(\(|x|y|\d|sqrt|abs)/g, "$1*$2");
+      s = s.replace(/\^/g, "**");
+
+      s = s
+        .replace(/\bsqrt\b/g, "Math.sqrt")
+        .replace(/\babs\b/g, "Math.abs")
+        .replace(/\bsin\b/g, "Math.sin")
+        .replace(/\bcos\b/g, "Math.cos")
+        .replace(/\btan\b/g, "Math.tan")
+        .replace(/\bexp\b/g, "Math.exp")
+        .replace(/\bln\b/g, "Math.log")
+        .replace(/\blog\b/g, "Math.log10")
+        .replace(/\bpi\b/g, "Math.PI")
+        .replace(/\be\b/g, "Math.E");
+
+      try {
+        const fn = new Function("x", "y", `"use strict"; return (${s});`);
+        const probe = fn(0.5, 0.5);
+        if (typeof probe !== "number") return null;
+        return { fn, hasZ: false };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function checkConstBound(userStr, expectedVal) {
+      const parsed = parseExprXY(userStr);
+      if (!parsed || !parsed.fn) return { ok: false, reason: "syntax" };
+      const v0 = parsed.fn(0, 0);
+      const vAlt = parsed.fn(1.31, -0.77);
+      if (!Number.isFinite(v0) || Math.abs(v0 - vAlt) > 1e-6) {
+        return { ok: false, reason: "notConst" };
+      }
+      return { ok: Math.abs(v0 - expectedVal) < 1e-4, reason: "value" };
+    }
+
+    function checkYBound(userStr, targetYFn, a, b) {
+      const parsed = parseExprXY(userStr);
+      if (!parsed || !parsed.fn) return { ok: false, reason: "syntax" };
+
+      const samples = 18;
+      for (let i = 1; i <= samples; i++) {
+        const x = a + ((b - a) * i) / (samples + 1);
+        const uVal = parsed.fn(x, 0.37);
+        const tVal = targetYFn(x);
+        if (!Number.isFinite(uVal) || !Number.isFinite(tVal)) return { ok: false, reason: "domain" };
+        if (Math.abs(uVal - tVal) > 1e-3) return { ok: false, reason: "mismatch" };
+      }
+      return { ok: true };
+    }
+
+    function checkZBound(userStr, targetZFn, prob) {
+      const parsed = parseExprXY(userStr);
+      if (!parsed || !parsed.fn) return { ok: false, reason: "syntax" };
+
+      const nx = 8;
+      const ny = 8;
+      for (let ix = 1; ix <= nx; ix++) {
+        const x = prob.a + ((prob.b - prob.a) * ix) / (nx + 1);
+        const yLo = prob.g1Fn(x);
+        const yHi = prob.g2Fn(x);
+        if (yHi - yLo < 1e-5) continue;
+        for (let iy = 1; iy <= ny; iy++) {
+          const y = yLo + ((yHi - yLo) * iy) / (ny + 1);
+          const uVal = parsed.fn(x, y);
+          const tVal = targetZFn(x, y);
+          if (!Number.isFinite(uVal) || !Number.isFinite(tVal)) return { ok: false, reason: "domain" };
+          if (Math.abs(uVal - tVal) > 1e-3) return { ok: false, reason: "mismatch" };
+        }
+      }
+      return { ok: true };
+    }
+
+    /**
+     * ============================================================================
+     * ESTADO Y PROGRESO DEL USUARIO
+     * ============================================================================
+     */
+    let order = TRIPLE_PROBLEMS.map((_, i) => i);
+    let currentIdx = 0;
+    let streak = 0;
+
+    const progressState = {};
+    TRIPLE_PROBLEMS.forEach((p) => {
+      progressState[p.id] = {
+        status: "unsolved", // 'unsolved' | 'correct' | 'wrong'
+        vals: { a: "", b: "", g1: "", g2: "", u1: "", u2: "" }
+      };
+    });
+
+    const inputs = {
+      a: document.getElementById("in-a"),
+      b: document.getElementById("in-b"),
+      g1: document.getElementById("in-g1"),
+      g2: document.getElementById("in-g2"),
+      u1: document.getElementById("in-u1"),
+      u2: document.getElementById("in-u2")
+    };
+
+    const fieldNames = {
+      "in-a": "x inf (a)",
+      "in-b": "x sup (b)",
+      "in-g1": "y inf g₁(x)",
+      "in-g2": "y sup g₂(x)",
+      "in-u1": "z inf u₁(x,y)",
+      "in-u2": "z sup u₂(x,y)"
+    };
+
+    let focusedInputId = "in-a";
+
+    function getProblem() {
+      return TRIPLE_PROBLEMS[order[currentIdx]];
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO 3D CON THREE.JS + CONTROLES DE ÓRBITA Y SONDA VERTICAL EN Z
+     * ============================================================================
+     */
+    let scene = null;
+    let camera = null;
+    let renderer = null;
+    let solidGroup = null;
+    let probeGroup = null;
+    let webglAvailable = false;
+
+    // Coordenadas esféricas de órbita alrededor del centro del sólido
+    let orbitTarget = new THREE.Vector3(1, 1, 1);
+    let orbitRadius = 8.5;
+    let orbitTheta = Math.PI / 4; // Azimut en plano xy
+    let orbitPhi = Math.PI / 3;   // Ángulo desde eje Z positivo
+
+    let isDragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    // Posición normalizada 0..1 de la sonda vertical dentro de la proyección xy
+    let probeTx = 0.5;
+    let probeTy = 0.5;
+    let isProbeAnimating = false;
+    let probeAnimId = null;
+
+    function initThreeJS() {
+      const box = document.getElementById("viewport-box");
+      const canvas = document.getElementById("three-canvas");
+      const fallback = document.getElementById("webgl-fallback");
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(box.clientWidth, box.clientHeight);
+        webglAvailable = true;
+      } catch (err) {
+        webglAvailable = false;
+        fallback.style.display = "flex";
+        return;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color("#f4f7fb");
+
+      camera = new THREE.PerspectiveCamera(45, box.clientWidth / Math.max(1, box.clientHeight), 0.1, 120);
+
+      // Luces suaves
+      const ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.65);
+      dirLight1.position.set(8, 10, 12);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0xdbeafe, 0.45);
+      dirLight2.position.set(-8, -6, 6);
+      scene.add(dirLight2);
+
+      solidGroup = new THREE.Group();
+      probeGroup = new THREE.Group();
+      scene.add(solidGroup);
+      scene.add(probeGroup);
+
+      updateCameraFromOrbit();
+      attachOrbitListeners(box);
+    }
+
+    function updateCameraFromOrbit() {
+      if (!camera) return;
+      const sinPhi = Math.sin(orbitPhi);
+      const x = orbitTarget.x + orbitRadius * sinPhi * Math.cos(orbitTheta);
+      const y = orbitTarget.y + orbitRadius * sinPhi * Math.sin(orbitTheta);
+      const z = orbitTarget.z + orbitRadius * Math.cos(orbitPhi);
+      camera.position.set(x, y, z);
+      camera.up.set(0, 0, 1);
+      camera.lookAt(orbitTarget);
+    }
+
+    function setCameraPreset(preset) {
+      const b = getProblem().bounds3D;
+      orbitTarget.set(
+        (b.xMin + b.xMax) / 2,
+        (b.yMin + b.yMax) / 2,
+        (b.zMin + b.zMax) / 2
+      );
+      const spanMax = Math.max(b.xMax - b.xMin, b.yMax - b.yMin, b.zMax - b.zMin);
+      orbitRadius = spanMax * 1.55;
+
+      if (preset === "iso" || preset === "reset") {
+        orbitTheta = Math.PI / 4.2;
+        orbitPhi = Math.PI / 3.1;
+      } else if (preset === "xy") {
+        // Planta XY (mirando desde +Z hacia -Z)
+        orbitTheta = -Math.PI / 2;
+        orbitPhi = 0.04;
+      } else if (preset === "xz") {
+        // Frente XZ (mirando desde -Y hacia +Y)
+        orbitTheta = -Math.PI / 2;
+        orbitPhi = Math.PI / 2 - 0.03;
+      } else if (preset === "yz") {
+        // Perfil YZ (mirando desde +X hacia -X)
+        orbitTheta = 0.02;
+        orbitPhi = Math.PI / 2 - 0.03;
+      }
+      updateCameraFromOrbit();
+      renderThreeScene();
+    }
+
+    function attachOrbitListeners(box) {
+      box.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        box.setPointerCapture(e.pointerId);
+      });
+
+      box.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        orbitTheta -= dx * 0.01;
+        orbitPhi = Math.max(0.06, Math.min(Math.PI - 0.06, orbitPhi - dy * 0.01));
+        updateCameraFromOrbit();
+        renderThreeScene();
+      });
+
+      box.addEventListener("pointerup", (e) => {
+        isDragging = false;
+        try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      box.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.09 : 0.91;
+        orbitRadius = Math.max(2.5, Math.min(35, orbitRadius * factor));
+        updateCameraFromOrbit();
+        renderThreeScene();
+      }, { passive: false });
+    }
+
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+          else child.material.dispose();
+        }
+        group.remove(child);
+      }
+    }
+
+    function buildAxesAndGrid(prob) {
+      const { xMin, xMax, yMin, yMax, zMin, zMax } = prob.bounds3D;
+
+      // Rejilla en el plano base z = 0 (o zMin si 0 está fuera)
+      const gridZ = (zMin <= 0 && zMax >= 0) ? 0 : zMin;
+      const sizeX = xMax - xMin;
+      const sizeY = yMax - yMin;
+
+      const gridGeo = new THREE.BufferGeometry();
+      const verts = [];
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        verts.push(x, yMin, gridZ, x, yMax, gridZ);
+      }
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+        verts.push(xMin, y, gridZ, xMax, y, gridZ);
+      }
+      gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+      const gridMat = new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.7 });
+      solidGroup.add(new THREE.LineSegments(gridGeo, gridMat));
+
+      // Ejes X (rojo), Y (verde), Z (azul)
+      const makeAxis = (p1, p2, hexColor) => {
+        const g = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(...p1),
+          new THREE.Vector3(...p2)
+        ]);
+        const m = new THREE.LineBasicMaterial({ color: hexColor, linewidth: 2 });
+        solidGroup.add(new THREE.Line(g, m));
+      };
+
+      makeAxis([xMin, 0, 0], [xMax, 0, 0], 0xdc2626);
+      makeAxis([0, yMin, 0], [0, yMax, 0], 0x16a34a);
+      makeAxis([0, 0, zMin], [0, 0, zMax], 0x2563eb);
+    }
+
+    /**
+     * Construye la malla volumétrica del sólido E:
+     * a <= x <= b, g1(x) <= y <= g2(x), u1(x,y) <= z <= u2(x,y)
+     */
+    function buildSolidGeometry(prob) {
+      clearGroup(solidGroup);
+      if (!webglAvailable) return;
+
+      buildAxesAndGrid(prob);
+
+      const nx = 28;
+      const ny = 28;
+      const a = prob.a;
+      const b = prob.b;
+
+      // Construir grilla paramétrica (i in 0..nx, j in 0..ny) sobre la proyección en xy
+      const topPts = [];
+      const botPts = [];
+
+      for (let i = 0; i <= nx; i++) {
+        const x = a + ((b - a) * i) / nx;
+        const y0 = prob.g1Fn(x);
+        const y1 = prob.g2Fn(x);
+        const rowTop = [];
+        const rowBot = [];
+        for (let j = 0; j <= ny; j++) {
+          const y = y0 + ((y1 - y0) * j) / ny;
+          const zTop = prob.u2Fn(x, y);
+          const zBot = prob.u1Fn(x, y);
+          rowTop.push(new THREE.Vector3(x, y, zTop));
+          rowBot.push(new THREE.Vector3(x, y, zBot));
+        }
+        topPts.push(rowTop);
+        botPts.push(rowBot);
+      }
+
+      // Helper para crear BufferGeometry a partir de una grilla de vértices
+      const gridToMesh = (grid, colorHex, opacity, doubleSide = true) => {
+        const positions = [];
+        const indices = [];
+        for (let i = 0; i <= nx; i++) {
+          for (let j = 0; j <= ny; j++) {
+            const p = grid[i][j];
+            positions.push(p.x, p.y, p.z);
+          }
+        }
+        const stride = ny + 1;
+        for (let i = 0; i < nx; i++) {
+          for (let j = 0; j < ny; j++) {
+            const v00 = i * stride + j;
+            const v10 = (i + 1) * stride + j;
+            const v01 = i * stride + (j + 1);
+            const v11 = (i + 1) * stride + (j + 1);
+            indices.push(v00, v10, v11);
+            indices.push(v00, v11, v01);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+
+        const mat = new THREE.MeshPhongMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity,
+          side: doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+          shininess: 35,
+          depthWrite: false
+        });
+        return new THREE.Mesh(geo, mat);
+      };
+
+      // Superficie techo z = u2(x,y) en azul
+      solidGroup.add(gridToMesh(topPts, 0x2563eb, 0.42));
+      // Superficie piso z = u1(x,y) en rojo/coral
+      solidGroup.add(gridToMesh(botPts, 0xef4444, 0.38));
+
+      // Paredes laterales entre piso y techo alrededor del perímetro
+      const wallPositions = [];
+      const wallIndices = [];
+      const pushWallQuad = (pA, pB, pC, pD) => {
+        const baseIdx = wallPositions.length / 3;
+        [pA, pB, pC, pD].forEach((p) => wallPositions.push(p.x, p.y, p.z));
+        wallIndices.push(baseIdx, baseIdx + 1, baseIdx + 2);
+        wallIndices.push(baseIdx, baseIdx + 2, baseIdx + 3);
+      };
+
+      for (let i = 0; i < nx; i++) {
+        // Borde y = g1(x) (j = 0)
+        pushWallQuad(botPts[i][0], botPts[i + 1][0], topPts[i + 1][0], topPts[i][0]);
+        // Borde y = g2(x) (j = ny)
+        pushWallQuad(botPts[i][ny], topPts[i][ny], topPts[i + 1][ny], botPts[i + 1][ny]);
+      }
+      for (let j = 0; j < ny; j++) {
+        // Borde x = a (i = 0)
+        pushWallQuad(botPts[0][j], topPts[0][j], topPts[0][j + 1], botPts[0][j + 1]);
+        // Borde x = b (i = nx)
+        pushWallQuad(botPts[nx][j], botPts[nx][j + 1], topPts[nx][j + 1], topPts[nx][j]);
+      }
+
+      const wallGeo = new THREE.BufferGeometry();
+      wallGeo.setAttribute("position", new THREE.Float32BufferAttribute(wallPositions, 3));
+      wallGeo.setIndex(wallIndices);
+      wallGeo.computeVertexNormals();
+      const wallMat = new THREE.MeshPhongMaterial({
+        color: 0x0d9488,
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      solidGroup.add(new THREE.Mesh(wallGeo, wallMat));
+
+      // Contorno de aristas resaltadas para mayor nitidez visual
+      const edgePts = [];
+      for (let i = 0; i < nx; i++) {
+        edgePts.push(topPts[i][0], topPts[i + 1][0]);
+        edgePts.push(topPts[i][ny], topPts[i + 1][ny]);
+        edgePts.push(botPts[i][0], botPts[i + 1][0]);
+        edgePts.push(botPts[i][ny], botPts[i + 1][ny]);
+      }
+      for (let j = 0; j < ny; j++) {
+        edgePts.push(topPts[0][j], topPts[0][j + 1]);
+        edgePts.push(topPts[nx][j], topPts[nx][j + 1]);
+        edgePts.push(botPts[0][j], botPts[0][j + 1]);
+        edgePts.push(botPts[nx][j], botPts[nx][j + 1]);
+      }
+      // Aristas verticales en las esquinas de la proyección
+      const corners = [[0, 0], [0, ny], [nx, 0], [nx, ny]];
+      corners.forEach(([ci, cj]) => {
+        edgePts.push(botPts[ci][cj], topPts[ci][cj]);
+      });
+
+      const edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePts);
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.55 });
+      solidGroup.add(new THREE.LineSegments(edgeGeo, edgeMat));
+
+      // Proyección en xy resaltada en teal
+      const projPts = [];
+      for (let i = 0; i < nx; i++) {
+        projPts.push(new THREE.Vector3(topPts[i][0].x, topPts[i][0].y, 0.01));
+        projPts.push(new THREE.Vector3(topPts[i + 1][0].x, topPts[i + 1][0].y, 0.01));
+        projPts.push(new THREE.Vector3(topPts[i][ny].x, topPts[i][ny].y, 0.01));
+        projPts.push(new THREE.Vector3(topPts[i + 1][ny].x, topPts[i + 1][ny].y, 0.01));
+      }
+      const projGeo = new THREE.BufferGeometry().setFromPoints(projPts);
+      const projMat = new THREE.LineBasicMaterial({ color: 0x0f766e });
+      solidGroup.add(new THREE.LineSegments(projGeo, projMat));
+    }
+
+    function updateVerticalProbe() {
+      clearGroup(probeGroup);
+      const prob = getProblem();
+
+      const x0 = prob.a + (prob.b - prob.a) * probeTx;
+      const yMinLocal = prob.g1Fn(x0);
+      const yMaxLocal = prob.g2Fn(x0);
+      const y0 = yMinLocal + (yMaxLocal - yMinLocal) * probeTy;
+
+      const zBot = prob.u1Fn(x0, y0);
+      const zTop = prob.u2Fn(x0, y0);
+
+      document.getElementById("probe-x-val").textContent = x0.toFixed(2);
+      document.getElementById("probe-y-val").textContent = y0.toFixed(2);
+      document.getElementById("probe-coords-readout").textContent =
+        `Sonda (${x0.toFixed(2)}, ${y0.toFixed(2)}) · z ∈ [${zBot.toFixed(2)}, ${zTop.toFixed(2)}]`;
+
+      if (!webglAvailable) return;
+
+      // Segmento vertical verde esmeralda desde zBot hasta zTop
+      const segGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(x0, y0, zBot),
+        new THREE.Vector3(x0, y0, zTop)
+      ]);
+      const segMat = new THREE.LineBasicMaterial({ color: 0x059669, linewidth: 3 });
+      probeGroup.add(new THREE.Line(segGeo, segMat));
+
+      // Esfera piso (coral) y esfera techo (azul)
+      const sphereGeo = new THREE.SphereGeometry(0.085, 16, 16);
+      const botSphere = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      botSphere.position.set(x0, y0, zBot);
+      probeGroup.add(botSphere);
+
+      const topSphere = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0x2563eb }));
+      topSphere.position.set(x0, y0, zTop);
+      probeGroup.add(topSphere);
+
+      // Punto proyectado sobre el plano z = 0
+      const baseSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x0d9488 })
+      );
+      baseSphere.position.set(x0, y0, 0);
+      probeGroup.add(baseSphere);
+    }
+
+    function renderThreeScene() {
+      if (!webglAvailable || !renderer || !scene || !camera) return;
+      renderer.render(scene, camera);
+    }
+
+    /**
+     * ============================================================================
+     * INTERFAZ, NAVEGACIÓN DE 30 EJERCICIOS Y VERIFICACIÓN
+     * ============================================================================
+     */
+    const selectorEl = document.getElementById("problem-selector");
+    const feedbackEl = document.getElementById("feedback-panel");
+
+    function populateSelector() {
+      selectorEl.innerHTML = "";
+      order.forEach((probIdx, pos) => {
+        const p = TRIPLE_PROBLEMS[probIdx];
+        const st = progressState[p.id].status;
+        const mark = st === "correct" ? "✓ " : st === "wrong" ? "✕ " : "";
+        const opt = document.createElement("option");
+        opt.value = String(pos);
+        opt.textContent = `${mark}#${pos + 1} (Ej.${p.id}) — ${p.title}`;
+        if (pos === currentIdx) opt.selected = true;
+        selectorEl.appendChild(opt);
+      });
+    }
+
+    function updateMetrics() {
+      let ok = 0;
+      let err = 0;
+      TRIPLE_PROBLEMS.forEach((p) => {
+        if (progressState[p.id].status === "correct") ok++;
+        else if (progressState[p.id].status === "wrong") err++;
+      });
+      document.getElementById("m-correct").textContent = ok;
+      document.getElementById("m-wrong").textContent = err;
+      document.getElementById("m-streak").textContent = streak;
+
+      const pct = Math.round((ok / TRIPLE_PROBLEMS.length) * 100);
+      document.getElementById("progress-label").textContent = `Progreso: ${ok} / ${TRIPLE_PROBLEMS.length} (${pct}%)`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function saveInputs() {
+      const p = getProblem();
+      progressState[p.id].vals = {
+        a: inputs.a.value,
+        b: inputs.b.value,
+        g1: inputs.g1.value,
+        g2: inputs.g2.value,
+        u1: inputs.u1.value,
+        u2: inputs.u2.value
+      };
+    }
+
+    function clearFieldMarks() {
+      Object.values(inputs).forEach((el) => el.classList.remove("ok", "err"));
+    }
+
+    function loadProblem() {
+      const prob = getProblem();
+      const saved = progressState[prob.id];
+
+      document.getElementById("level-badge").textContent = prob.level;
+      document.getElementById("problem-heading").textContent = `Ejercicio ${currentIdx + 1} de ${TRIPLE_PROBLEMS.length}`;
+      document.getElementById("solid-tag").textContent = `Sólido E #${prob.id}`;
+      document.getElementById("problem-statement").textContent = prob.statement;
+      document.getElementById("nav-counter").textContent = `Ejercicio ${currentIdx + 1} / ${TRIPLE_PROBLEMS.length}`;
+
+      const legendContainer = document.getElementById("surface-legend");
+      legendContainer.innerHTML = "";
+      prob.legend.forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "surf-chip";
+        const sw = document.createElement("span");
+        sw.className = "swatch";
+        sw.style.backgroundColor = item.color;
+        const txt = document.createElement("span");
+        txt.className = "mono-font";
+        txt.textContent = item.label;
+        chip.appendChild(sw);
+        chip.appendChild(txt);
+        legendContainer.appendChild(chip);
+      });
+
+      inputs.a.value = saved.vals.a || "";
+      inputs.b.value = saved.vals.b || "";
+      inputs.g1.value = saved.vals.g1 || "";
+      inputs.g2.value = saved.vals.g2 || "";
+      inputs.u1.value = saved.vals.u1 || "";
+      inputs.u2.value = saved.vals.u2 || "";
+
+      clearFieldMarks();
+      feedbackEl.className = "feedback-panel";
+      if (saved.status === "correct") {
+        Object.values(inputs).forEach((el) => el.classList.add("ok"));
+      }
+
+      document.getElementById("btn-prev").disabled = currentIdx === 0;
+      document.getElementById("btn-next").disabled = currentIdx === TRIPLE_PROBLEMS.length - 1;
+
+      probeTx = 0.5;
+      probeTy = 0.5;
+      document.getElementById("probe-x-slider").value = 50;
+      document.getElementById("probe-y-slider").value = 50;
+
+      populateSelector();
+      updateMetrics();
+      setCameraPreset("iso");
+      buildSolidGeometry(prob);
+      updateVerticalProbe();
+      renderThreeScene();
+    }
+
+    function verifyLimits() {
+      const prob = getProblem();
+      saveInputs();
+      clearFieldMarks();
+
+      const cA = checkConstBound(inputs.a.value, prob.a);
+      const cB = checkConstBound(inputs.b.value, prob.b);
+      const cG1 = checkYBound(inputs.g1.value, prob.g1Fn, prob.a, prob.b);
+      const cG2 = checkYBound(inputs.g2.value, prob.g2Fn, prob.a, prob.b);
+      const cU1 = checkZBound(inputs.u1.value, prob.u1Fn, prob);
+      const cU2 = checkZBound(inputs.u2.value, prob.u2Fn, prob);
+
+      const map = { a: cA, b: cB, g1: cG1, g2: cG2, u1: cU1, u2: cU2 };
+      const allOk = cA.ok && cB.ok && cG1.ok && cG2.ok && cU1.ok && cU2.ok;
+
+      Object.entries(map).forEach(([k, res]) => {
+        inputs[k].classList.add(res.ok ? "ok" : "err");
+      });
+
+      if (allOk) {
+        if (progressState[prob.id].status !== "correct") {
+          streak += 1;
+        }
+        progressState[prob.id].status = "correct";
+        feedbackEl.className = "feedback-panel fb-ok show";
+        feedbackEl.innerHTML = `
+          <div style="font-weight:800; margin-bottom:0.2rem;">✓ ¡Correcto! Todos los límites de la integral triple coinciden.</div>
+          <div>${prob.explanation}</div>
+        `;
+      } else {
+        streak = 0;
+        progressState[prob.id].status = "wrong";
+        const issues = [];
+        if (!cA.ok) issues.push("• <strong>x inf (a):</strong> Revisa el límite constante izquierdo en x.");
+        if (!cB.ok) issues.push("• <strong>x sup (b):</strong> Revisa el límite constante derecho en x.");
+        if (!cG1.ok) issues.push("• <strong>y inf g₁(x):</strong> Revisa la frontera inferior en y (en función de x).");
+        if (!cG2.ok) issues.push("• <strong>y sup g₂(x):</strong> Revisa la frontera superior en y (en función de x).");
+        if (!cU1.ok) issues.push("• <strong>z inf u₁(x,y):</strong> Revisa la superficie piso en z.");
+        if (!cU2.ok) issues.push("• <strong>z sup u₂(x,y):</strong> Revisa la superficie techo en z.");
+
+        feedbackEl.className = "feedback-panel fb-err show";
+        feedbackEl.innerHTML = `
+          <div style="font-weight:800; margin-bottom:0.25rem;">! Revisa los siguientes límites:</div>
+          <ul style="padding-left:1rem; display:flex; flex-direction:column; gap:0.2rem;">${issues.join("")}</ul>
+        `;
+      }
+
+      populateSelector();
+      updateMetrics();
+    }
+
+    function showHint() {
+      const prob = getProblem();
+      feedbackEl.className = "feedback-panel fb-hint show";
+      feedbackEl.innerHTML = `
+        <div style="font-weight:800; margin-bottom:0.2rem;">💡 Pista:</div>
+        <div>${prob.hint}</div>
+      `;
+    }
+
+    function showSolution() {
+      const prob = getProblem();
+      inputs.a.value = String(prob.a);
+      inputs.b.value = String(prob.b);
+      inputs.g1.value = prob.g1Expr;
+      inputs.g2.value = prob.g2Expr;
+      inputs.u1.value = prob.u1Expr;
+      inputs.u2.value = prob.u2Expr;
+      saveInputs();
+      clearFieldMarks();
+
+      feedbackEl.className = "feedback-panel fb-sol show";
+      feedbackEl.innerHTML = `
+        <div style="font-weight:800; margin-bottom:0.25rem;">📐 Solución (orden dz dy dx):</div>
+        <div class="mono-font" style="background:rgba(255,255,255,0.85); padding:0.4rem 0.55rem; border-radius:0.45rem; margin-bottom:0.3rem;">
+          x ∈ [${prob.a}, ${prob.b}], &nbsp; y ∈ [${prob.g1Expr}, ${prob.g2Expr}], &nbsp; z ∈ [${prob.u1Expr}, ${prob.u2Expr}]
+        </div>
+        <div>${prob.explanation}</div>
+      `;
+    }
+
+    /* EVENTOS DE UI */
+    Object.values(inputs).forEach((inp) => {
+      inp.addEventListener("focus", () => {
+        focusedInputId = inp.id;
+        document.getElementById("active-target-label").textContent = `Casilla: ${fieldNames[inp.id]}`;
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          verifyLimits();
+        }
+      });
+    });
+
+    document.querySelectorAll(".k-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(focusedInputId) || inputs.a;
+        if (btn.getAttribute("data-act") === "clear") {
+          target.value = "";
+          target.focus();
+          return;
+        }
+        const token = btn.getAttribute("data-ins");
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, start) + token + target.value.slice(end);
+        target.focus();
+        const pos = token.endsWith("()") ? start + token.length - 1 : start + token.length;
+        target.setSelectionRange(pos, pos);
+      });
+    });
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setCameraPreset(btn.getAttribute("data-cam"));
+      });
+    });
+
+    document.getElementById("probe-x-slider").addEventListener("input", (e) => {
+      probeTx = Number(e.target.value) / 100;
+      updateVerticalProbe();
+      renderThreeScene();
+    });
+
+    document.getElementById("probe-y-slider").addEventListener("input", (e) => {
+      probeTy = Number(e.target.value) / 100;
+      updateVerticalProbe();
+      renderThreeScene();
+    });
+
+    const btnProbeAnim = document.getElementById("btn-probe-anim");
+    const probeAnimLabel = document.getElementById("probe-anim-label");
+
+    function stopProbeAnim() {
+      isProbeAnimating = false;
+      if (probeAnimId) cancelAnimationFrame(probeAnimId);
+      probeAnimLabel.textContent = "Animar Sonda (z)";
+    }
+
+    btnProbeAnim.addEventListener("click", () => {
+      if (isProbeAnimating) {
+        stopProbeAnim();
+        return;
+      }
+      isProbeAnimating = true;
+      probeAnimLabel.textContent = "Pausar Sonda";
+      let dir = 1;
+
+      function tick() {
+        if (!isProbeAnimating) return;
+        probeTx += 0.008 * dir;
+        probeTy = 0.5 + 0.35 * Math.sin(probeTx * Math.PI * 2);
+        if (probeTx >= 1) {
+          probeTx = 1;
+          dir = -1;
+        } else if (probeTx <= 0) {
+          probeTx = 0;
+          dir = 1;
+        }
+        document.getElementById("probe-x-slider").value = Math.round(probeTx * 100);
+        document.getElementById("probe-y-slider").value = Math.round(probeTy * 100);
+        updateVerticalProbe();
+        renderThreeScene();
+        probeAnimId = requestAnimationFrame(tick);
+      }
+      probeAnimId = requestAnimationFrame(tick);
+    });
+
+    document.getElementById("btn-verify").addEventListener("click", verifyLimits);
+    document.getElementById("btn-hint").addEventListener("click", showHint);
+    document.getElementById("btn-solution").addEventListener("click", showSolution);
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentIdx > 0) {
+        stopProbeAnim();
+        saveInputs();
+        currentIdx--;
+        loadProblem();
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentIdx < TRIPLE_PROBLEMS.length - 1) {
+        stopProbeAnim();
+        saveInputs();
+        currentIdx++;
+        loadProblem();
+      }
+    });
+
+    selectorEl.addEventListener("change", (e) => {
+      stopProbeAnim();
+      saveInputs();
+      currentIdx = Number(e.target.value);
+      loadProblem();
+    });
+
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      stopProbeAnim();
+      saveInputs();
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      currentIdx = 0;
+      loadProblem();
+    });
+
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("btn-reset").addEventListener("click", () => resetModal.classList.add("open"));
+    document.getElementById("cancel-reset").addEventListener("click", () => resetModal.classList.remove("open"));
+    document.getElementById("confirm-reset").addEventListener("click", () => {
+      stopProbeAnim();
+      TRIPLE_PROBLEMS.forEach((p) => {
+        progressState[p.id] = {
+          status: "unsolved",
+          vals: { a: "", b: "", g1: "", g2: "", u1: "", u2: "" }
+        };
+      });
+      streak = 0;
+      order = TRIPLE_PROBLEMS.map((_, i) => i);
+      currentIdx = 0;
+      resetModal.classList.remove("open");
+      loadProblem();
+    });
+
+    window.addEventListener("resize", () => {
+      if (!webglAvailable || !renderer || !camera) return;
+      const box = document.getElementById("viewport-box");
+      camera.aspect = box.clientWidth / Math.max(1, box.clientHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(box.clientWidth, box.clientHeight);
+      renderThreeScene();
+    });
+
+    window.onload = function () {
+      initThreeJS();
+      loadProblem();
+    };
+  </script>
+</body>
+</html>
