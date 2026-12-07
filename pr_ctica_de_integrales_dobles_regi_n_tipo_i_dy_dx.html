@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Integrales Dobles — Región Tipo I (dy dx)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,500;0,600;0,700;1,500;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-math: 'STIX Two Text', 'Times New Roman', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .math-font {
+      font-family: var(--font-math);
+    }
+
+    .mono-font {
+      font-family: var(--font-mono);
+    }
+
+    /* Estilo de casillas de límites de integral */
+    .limit-input {
+      font-family: var(--font-mono);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+    }
+
+    .limit-input:focus {
+      outline: none;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+    }
+
+    .limit-input.state-correct {
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .limit-input.state-wrong {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+
+    /* Botones de teclado matemático */
+    .keypad-btn {
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+    .keypad-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Scrollbar discreto para barra de ejercicios */
+    .no-scrollbar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .no-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animación suave para alertas/feedback */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-feedback {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- BARRA SUPERIOR / ENCABEZADO -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-sm">
+          <span class="math-font text-2xl font-bold leading-none">∬</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+              Integrales Dobles: Región Tipo I (<span class="math-font italic">dy dx</span>)
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              30 Ejercicios
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Determina los límites constantes en <span class="font-semibold text-slate-700">x</span> y las funciones techo/piso en <span class="font-semibold text-slate-700">y</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Marcadores de progreso y acciones globales -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5" title="Ejercicios resueltos correctamente">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="font-semibold text-slate-700">Aciertos:</span>
+            <span id="stat-correct" class="font-bold text-emerald-700">0</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="flex items-center gap-1.5" title="Ejercicios con intento incorrecto">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="font-semibold text-slate-700">Errores:</span>
+            <span id="stat-wrong" class="font-bold text-rose-700">0</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="flex items-center gap-1" title="Calificación sobre 100 puntos">
+            <span class="font-semibold text-slate-700">Nota:</span>
+            <span id="stat-score" class="font-extrabold text-indigo-700">0%</span>
+          </div>
+        </div>
+
+        <button
+          id="btn-shuffle"
+          type="button"
+          title="Mezclar el orden de los 30 ejercicios"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-2xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden md:inline">Mezclar</span>
+        </button>
+
+        <button
+          id="btn-reset-all"
+          type="button"
+          title="Reiniciar todo el progreso"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-200 shadow-2xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span class="hidden md:inline">Reiniciar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegador rápido de los 30 ejercicios -->
+    <div class="bg-slate-50/90 border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 shrink-0">Ejercicios:</span>
+        <div id="question-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 w-full">
+          <!-- Botones 1..30 generados por JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMNA IZQUIERDA (7 cols): PLANO CARTESIANO Y CONTROLES DE BARRIDO -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- Cabecera de tarjeta gráfica -->
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
+          <div class="flex items-center gap-2.5">
+            <span id="badge-level" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800">
+              Nivel 1 · Básico
+            </span>
+            <h2 id="problem-title" class="text-sm sm:text-base font-bold text-slate-800">
+              Ejercicio 1 de 30
+            </h2>
+          </div>
+
+          <!-- Toggle para mostrar etiquetas de puntos de intersección -->
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input id="toggle-coords" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 cursor-pointer" />
+              <span>Mostrar intersecciones</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Enunciado descriptivo de las curvas -->
+        <div class="px-4 sm:px-5 py-3 bg-white border-b border-slate-100">
+          <p id="problem-desc" class="text-sm text-slate-700 leading-relaxed">
+            Plantea la integral doble sobre la región sombreada <span class="math-font italic font-semibold">D</span> acotada por las curvas mostradas:
+          </p>
+          <!-- Leyenda dinámica con los colores exactos de cada curva -->
+          <div id="curve-legend" class="mt-2.5 flex flex-wrap items-center gap-2">
+            <!-- Badges de curvas generados por JS -->
+          </div>
+        </div>
+
+        <!-- Contenedor Responsivo del Canvas Cartesiano -->
+        <div class="relative w-full bg-white p-2 sm:p-4 flex items-center justify-center">
+          <div id="canvas-wrapper" class="relative w-full max-w-[560px] aspect-square mx-auto rounded-xl border border-slate-200 overflow-hidden shadow-inner bg-white">
+            <canvas id="cartesian-canvas" class="w-full h-full block"></canvas>
+            <!-- Tooltip flotante de coordenadas al pasar el ratón -->
+            <div id="cursor-coords" class="pointer-events-none hidden sm:flex items-center gap-1.5 absolute bottom-2.5 right-2.5 bg-slate-900/85 backdrop-blur-xs text-white text-xs mono-font px-2.5 py-1 rounded-lg shadow-sm">
+              <span>x: 0.0, y: 0.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra interactiva de Barrido Vertical Tipo I (dy dx) -->
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button
+              id="btn-animate-scan"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer shrink-0"
+            >
+              <svg id="icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <span id="btn-animate-text">Animar barrido (dy dx)</span>
+            </button>
+            <span class="text-xs text-slate-600 hidden md:inline">
+              Flecha vertical: entra por <span class="font-semibold text-rose-600">piso</span> y sale por <span class="font-semibold text-blue-600">techo</span>.
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 max-w-xs">
+            <span class="text-xs font-semibold text-slate-500 shrink-0">Barrido <span class="math-font italic">x</span>:</span>
+            <input
+              id="scan-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              class="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+            />
+            <span id="scan-x-val" class="text-xs mono-font font-semibold text-emerald-700 w-12 text-right shrink-0">x = 0.5</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA (5 cols): CONSTRUCCIÓN DE LA INTEGRAL DOBLE Y VALIDACIÓN -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- Tarjeta Principal de Ingreso de Límites con Símbolos de Integral -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-extrabold">1</span>
+              Ingresa los límites de integración
+            </h3>
+            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+              Orden: <span class="math-font italic font-bold text-slate-800">dy dx</span>
+            </span>
+          </div>
+
+          <!-- Guía visual rápida de colores -->
+          <div class="grid grid-cols-2 gap-2 mb-4 text-xs">
+            <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-purple-50/70 border border-purple-200/70 text-purple-900">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
+              <span><strong>Integral externa (dx):</strong> constantes <span class="math-font italic">a</span> a <span class="math-font italic">b</span></span>
+            </div>
+            <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-blue-50/70 border border-blue-200/70 text-blue-900">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+              <span><strong>Integral interna (dy):</strong> piso <span class="math-font italic">g₁(x)</span> a techo <span class="math-font italic">g₂(x)</span></span>
+            </div>
+          </div>
+
+          <!-- BLOQUE VISUAL DE LA INTEGRAL DOBLE CON CASILLAS EN POSICIÓN MATEMÁTICA -->
+          <div class="bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200 rounded-2xl p-4 sm:p-5 flex items-center justify-center overflow-x-auto">
+            <div class="inline-flex items-center gap-1 sm:gap-2 select-none py-1">
+
+              <!-- PRIMERA INTEGRAL (EXTERNA: LÍMITES EN X) -->
+              <div class="flex items-center">
+                <!-- Símbolo Integral SVG Elegante -->
+                <svg class="w-8 sm:w-10 h-28 sm:h-32 text-slate-800 shrink-0" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+
+                <!-- Casillas superior (b) e inferior (a) de la primera integral -->
+                <div class="flex flex-col justify-between h-28 sm:h-32 -ml-1">
+                  <!-- Límite superior x = b -->
+                  <div class="flex flex-col items-start">
+                    <label for="input-b" class="text-[10px] font-bold uppercase tracking-wider text-purple-700 mb-0.5 ml-0.5">
+                      x sup (b)
+                    </label>
+                    <input
+                      id="input-b"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="b"
+                      data-field="b"
+                      class="limit-input w-16 sm:w-20 h-9 px-2 rounded-lg border-2 border-purple-300 bg-white text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-purple-600"
+                    />
+                  </div>
+
+                  <!-- Límite inferior x = a -->
+                  <div class="flex flex-col items-start">
+                    <input
+                      id="input-a"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="a"
+                      data-field="a"
+                      class="limit-input w-16 sm:w-20 h-9 px-2 rounded-lg border-2 border-purple-300 bg-white text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-purple-600"
+                    />
+                    <label for="input-a" class="text-[10px] font-bold uppercase tracking-wider text-purple-700 mt-0.5 ml-0.5">
+                      x inf (a)
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEGUNDA INTEGRAL (INTERNA: LÍMITES EN Y) -->
+              <div class="flex items-center ml-1 sm:ml-2">
+                <!-- Símbolo Integral SVG Elegante -->
+                <svg class="w-8 sm:w-10 h-28 sm:h-32 text-slate-800 shrink-0" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+
+                <!-- Casillas superior g2(x) e inferior g1(x) de la segunda integral -->
+                <div class="flex flex-col justify-between h-28 sm:h-32 -ml-1">
+                  <!-- Límite superior y = g2(x) (Techo) -->
+                  <div class="flex flex-col items-start">
+                    <label for="input-g2" class="text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-0.5 ml-0.5">
+                      y sup (techo)
+                    </label>
+                    <input
+                      id="input-g2"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="g₂(x)"
+                      data-field="g2"
+                      class="limit-input w-24 sm:w-28 h-9 px-2 rounded-lg border-2 border-blue-300 bg-white text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-blue-600"
+                    />
+                  </div>
+
+                  <!-- Límite inferior y = g1(x) (Piso) -->
+                  <div class="flex flex-col items-start">
+                    <input
+                      id="input-g1"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="g₁(x)"
+                      data-field="g1"
+                      class="limit-input w-24 sm:w-28 h-9 px-2 rounded-lg border-2 border-rose-300 bg-white text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-rose-600"
+                    />
+                    <label for="input-g1" class="text-[10px] font-bold uppercase tracking-wider text-rose-600 mt-0.5 ml-0.5">
+                      y inf (piso)
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTEGRANDO Y DIFERENCIALES f(x, y) dy dx -->
+              <div class="flex items-center gap-1.5 pl-1 sm:pl-2 text-slate-800 math-font text-xl sm:text-2xl font-semibold shrink-0">
+                <span class="italic">f</span><span class="text-lg sm:text-xl">(</span><span class="italic">x, y</span><span class="text-lg sm:text-xl">)</span>
+                <span class="italic text-blue-700 font-bold ml-0.5">dy</span>
+                <span class="italic text-purple-700 font-bold">dx</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TECLADO MATEMÁTICO RÁPIDO -->
+          <div class="mt-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-500">Teclado matemático rápido (inserta en la casilla activa):</span>
+              <span id="active-field-badge" class="text-[11px] font-semibold text-indigo-600">Casilla: x inf (a)</span>
+            </div>
+            <div class="grid grid-cols-6 sm:grid-cols-9 gap-1.5">
+              <button type="button" data-insert="x" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">x</button>
+              <button type="button" data-insert="x^2" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">x²</button>
+              <button type="button" data-insert="x^3" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">x³</button>
+              <button type="button" data-insert="sqrt(x)" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">√x</button>
+              <button type="button" data-insert="abs(x)" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 hover:text-indigo-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">|x|</button>
+              <button type="button" data-insert="+" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">+</button>
+              <button type="button" data-insert="-" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">−</button>
+              <button type="button" data-insert="/" class="keypad-btn py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold mono-font text-xs border border-slate-200 cursor-pointer">/</button>
+              <button type="button" data-action="clear-field" class="keypad-btn py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 cursor-pointer">Borrar</button>
+            </div>
+          </div>
+
+          <!-- BOTONES PRINCIPALES DE ACCIÓN -->
+          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+            <button
+              id="btn-verify"
+              type="button"
+              class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Verificar Respuesta
+            </button>
+
+            <button
+              id="btn-hint"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+              Pista
+            </button>
+
+            <button
+              id="btn-solution"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Ver Solución
+            </button>
+          </div>
+
+          <!-- ÁREA DE RETROALIMENTACIÓN DIDÁCTICA -->
+          <div id="feedback-box" class="hidden mt-4 rounded-xl p-4 border text-sm animate-feedback">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Tarjeta de Navegación Anterior / Siguiente -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
+          <button
+            id="btn-prev"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Anterior
+          </button>
+
+          <div class="text-center">
+            <span id="footer-progress-text" class="text-xs font-semibold text-slate-600">
+              Pregunta 1 de 30
+            </span>
+          </div>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-white transition cursor-pointer"
+          >
+            Siguiente
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mini Guía Pedagógica Colapsable -->
+        <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden group">
+          <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer flex items-center justify-between hover:bg-slate-50 select-none">
+            <span class="flex items-center gap-2">
+              <span class="text-indigo-600">📘</span>
+              ¿Cómo plantear una Integral Doble de Tipo I?
+            </span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="px-4 pb-4 pt-1 text-xs text-slate-600 space-y-2 border-t border-slate-100 leading-relaxed">
+            <p>
+              Una región <strong class="text-slate-800">Tipo I</strong> se describe mediante desigualdades donde <span class="math-font italic font-semibold">x</span> varía entre dos constantes y <span class="math-font italic font-semibold">y</span> varía entre dos funciones de <span class="math-font italic font-semibold">x</span>:
+            </p>
+            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-center math-font text-sm font-semibold text-slate-800">
+              D = { (x, y) | a ≤ x ≤ b, &nbsp; g₁(x) ≤ y ≤ g₂(x) }
+            </div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><strong class="text-purple-700">Límites en x (externos):</strong> Proyecta la región sombreada sobre el eje horizontal X. El extremo izquierdo es <span class="mono-font">a</span> y el derecho es <span class="mono-font">b</span>.</li>
+              <li><strong class="text-rose-600">Límite inferior en y (piso):</strong> Imagina una flecha vertical subiendo desde abajo; la curva por donde <em>entra</em> a la región es <span class="mono-font">g₁(x)</span>.</li>
+              <li><strong class="text-blue-600">Límite superior en y (techo):</strong> La curva por donde la flecha vertical <em>sale</em> de la región es <span class="mono-font">g₂(x)</span>.</li>
+            </ul>
+          </div>
+        </details>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM NATIVO) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 animate-feedback">
+      <h4 id="modal-title" class="text-base font-bold text-slate-900">Confirmar acción</h4>
+      <p id="modal-body" class="text-sm text-slate-600 mt-1.5">¿Deseas reiniciar todo tu progreso en los 30 ejercicios?</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="modal-cancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          Cancelar
+        </button>
+        <button id="modal-confirm" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * BANCO DE 30 EJERCICIOS DE INTEGRALES DOBLES - REGIÓN TIPO I (dy dx)
+     * Todas las intersecciones tienen coordenadas EXACTAS ENTERAS.
+     * Cada ejercicio define:
+     *  - id, level, title
+     *  - a, b: límites constantes de x (números exactos)
+     *  - g1Expr, g2Expr: expresiones canónicas en texto para piso y techo
+     *  - g1Fn(x), g2Fn(x): funciones JS para graficar y evaluar numéricamente
+     *  - curves: lista de curvas frontera con color, etiqueta matemática y dominio de dibujo
+     *  - intersections: puntos [x, y] enteros exactos destacados en el plano
+     *  - viewBox: { xMin, xMax, yMin, yMax } ventana óptima del plano cartesiano
+     *  - hint, explanation: retroalimentación pedagógica
+     * ============================================================================
+     */
+    const PROBLEMS_DATA = [
+      // --- NIVEL 1: RECTÁNGULOS Y TRIÁNGULOS BÁSICOS (1 - 6) ---
+      {
+        id: 1,
+        level: "Nivel 1 · Básico",
+        a: 0,
+        b: 3,
+        g1Expr: "0",
+        g2Expr: "2",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => 2,
+        curves: [
+          { label: "y = 2 (Techo)", color: "#2563eb", fn: (x) => 2 },
+          { label: "y = 0 (Piso / Eje X)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 0 y x = 3", color: "#7c3aed", vertical: [0, 3] }
+        ],
+        intersections: [[0, 0], [3, 0], [3, 2], [0, 2]],
+        viewBox: { xMin: -1, xMax: 5, yMin: -1, yMax: 4 },
+        hint: "Es una región rectangular. Observa de dónde a dónde va x en el eje horizontal, y qué alturas constantes limitan y abajo y arriba.",
+        explanation: "La región es el rectángulo [0, 3] × [0, 2]. Por tanto, x va de 0 a 3, y el piso es y = 0 mientras el techo es y = 2."
+      },
+      {
+        id: 2,
+        level: "Nivel 1 · Básico",
+        a: -2,
+        b: 2,
+        g1Expr: "-1",
+        g2Expr: "3",
+        g1Fn: (x) => -1,
+        g2Fn: (x) => 3,
+        curves: [
+          { label: "y = 3 (Techo)", color: "#2563eb", fn: (x) => 3 },
+          { label: "y = -1 (Piso)", color: "#e11d48", fn: (x) => -1 },
+          { label: "x = -2 y x = 2", color: "#7c3aed", vertical: [-2, 2] }
+        ],
+        intersections: [[-2, -1], [2, -1], [2, 3], [-2, 3]],
+        viewBox: { xMin: -4, xMax: 4, yMin: -3, yMax: 5 },
+        hint: "Fíjate en los valores negativos: x inicia en -2 y termina en 2; y inicia en -1 y sube hasta 3.",
+        explanation: "Rectángulo centrado horizontalmente: -2 ≤ x ≤ 2 y -1 ≤ y ≤ 3."
+      },
+      {
+        id: 3,
+        level: "Nivel 1 · Básico",
+        a: 0,
+        b: 4,
+        g1Expr: "0",
+        g2Expr: "x",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => x,
+        curves: [
+          { label: "y = x (Techo)", color: "#2563eb", fn: (x) => x },
+          { label: "y = 0 (Piso / Eje X)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 4", color: "#7c3aed", vertical: [4] }
+        ],
+        intersections: [[0, 0], [4, 0], [4, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "El triángulo empieza en el vértice (0, 0) y llega hasta la recta vertical x = 4. El techo es la recta diagonal y = x.",
+        explanation: "Para cada x entre 0 y 4, la coordenada y va desde el eje X (y = 0) hasta la recta y = x."
+      },
+      {
+        id: 4,
+        level: "Nivel 1 · Básico",
+        a: 0,
+        b: 3,
+        g1Expr: "0",
+        g2Expr: "2*x",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => 2 * x,
+        curves: [
+          { label: "y = 2x (Techo)", color: "#2563eb", fn: (x) => 2 * x },
+          { label: "y = 0 (Piso)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 3", color: "#7c3aed", vertical: [3] }
+        ],
+        intersections: [[0, 0], [3, 0], [3, 6]],
+        viewBox: { xMin: -1, xMax: 5, yMin: -1, yMax: 7 },
+        hint: "La recta inclinada pasa por (0,0) y (3,6), así que su pendiente es 2 (y = 2x).",
+        explanation: "El intervalo en x es [0, 3]. El piso es y = 0 y el techo es la recta y = 2x."
+      },
+      {
+        id: 5,
+        level: "Nivel 1 · Básico",
+        a: 0,
+        b: 4,
+        g1Expr: "0",
+        g2Expr: "4 - x",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => 4 - x,
+        curves: [
+          { label: "y = 4 - x (Techo)", color: "#2563eb", fn: (x) => 4 - x },
+          { label: "y = 0 (Piso)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 0", color: "#7c3aed", vertical: [0] }
+        ],
+        intersections: [[0, 0], [4, 0], [0, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "El triángulo está acotado por los ejes coordenados (x = 0, y = 0) y la recta que une (0,4) con (4,0).",
+        explanation: "La recta que corta a los ejes en 4 es y = 4 - x. Así, 0 ≤ x ≤ 4 y 0 ≤ y ≤ 4 - x."
+      },
+      {
+        id: 6,
+        level: "Nivel 1 · Básico",
+        a: 1,
+        b: 4,
+        g1Expr: "1",
+        g2Expr: "x",
+        g1Fn: (x) => 1,
+        g2Fn: (x) => x,
+        curves: [
+          { label: "y = x (Techo)", color: "#2563eb", fn: (x) => x },
+          { label: "y = 1 (Piso)", color: "#e11d48", fn: (x) => 1 },
+          { label: "x = 4", color: "#7c3aed", vertical: [4] }
+        ],
+        intersections: [[1, 1], [4, 1], [4, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "Observa dónde se cruzan y = 1 con y = x: exactamente en (1, 1). Luego x avanza hasta 4.",
+        explanation: "La intersección izquierda está en x = 1 (punto (1,1)) y la frontera derecha en x = 4. El piso es y = 1 y el techo es y = x."
+      },
+
+      // --- NIVEL 2: RECTAS QUE SE INTERSECAN Y TRAPECIOS (7 - 12) ---
+      {
+        id: 7,
+        level: "Nivel 2 · Rectas",
+        a: 0,
+        b: 3,
+        g1Expr: "x",
+        g2Expr: "2*x",
+        g1Fn: (x) => x,
+        g2Fn: (x) => 2 * x,
+        curves: [
+          { label: "y = 2x (Techo)", color: "#2563eb", fn: (x) => 2 * x },
+          { label: "y = x (Piso)", color: "#e11d48", fn: (x) => x },
+          { label: "x = 3", color: "#7c3aed", vertical: [3] }
+        ],
+        intersections: [[0, 0], [3, 3], [3, 6]],
+        viewBox: { xMin: -1, xMax: 5, yMin: -1, yMax: 7 },
+        hint: "Ambas rectas salen del origen (0,0) hasta x = 3. Para x > 0, y = 2x está por encima de y = x.",
+        explanation: "De x = 0 a x = 3, la curva inferior es y = x y la curva superior es y = 2x."
+      },
+      {
+        id: 8,
+        level: "Nivel 2 · Rectas",
+        a: 0,
+        b: 2,
+        g1Expr: "x",
+        g2Expr: "4 - x",
+        g1Fn: (x) => x,
+        g2Fn: (x) => 4 - x,
+        curves: [
+          { label: "y = 4 - x (Techo)", color: "#2563eb", fn: (x) => 4 - x },
+          { label: "y = x (Piso)", color: "#e11d48", fn: (x) => x },
+          { label: "x = 0", color: "#7c3aed", vertical: [0] }
+        ],
+        intersections: [[0, 0], [0, 4], [2, 2]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "Las rectas y = x y y = 4 - x se cruzan en (2, 2). A la izquierda llega hasta el eje Y (x = 0).",
+        explanation: "La región empieza en x = 0 y termina en el cruce (2, 2). El piso es y = x y el techo es y = 4 - x."
+      },
+      {
+        id: 9,
+        level: "Nivel 2 · Rectas",
+        a: 1,
+        b: 3,
+        g1Expr: "x",
+        g2Expr: "6 - x",
+        g1Fn: (x) => x,
+        g2Fn: (x) => 6 - x,
+        curves: [
+          { label: "y = 6 - x (Techo)", color: "#2563eb", fn: (x) => 6 - x },
+          { label: "y = x (Piso)", color: "#e11d48", fn: (x) => x },
+          { label: "x = 1", color: "#7c3aed", vertical: [1] }
+        ],
+        intersections: [[1, 1], [1, 5], [3, 3]],
+        viewBox: { xMin: -1, xMax: 5, yMin: -1, yMax: 7 },
+        hint: "El lado vertical izquierdo está en x = 1, y el vértice derecho es donde x = 6 - x, es decir x = 3.",
+        explanation: "Intervalo en x: [1, 3]. Piso: y = x. Techo: y = 6 - x."
+      },
+      {
+        id: 10,
+        level: "Nivel 2 · Rectas",
+        a: -1,
+        b: 2,
+        g1Expr: "x + 1",
+        g2Expr: "4",
+        g1Fn: (x) => x + 1,
+        g2Fn: (x) => 4,
+        curves: [
+          { label: "y = 4 (Techo)", color: "#2563eb", fn: (x) => 4 },
+          { label: "y = x + 1 (Piso)", color: "#e11d48", fn: (x) => x + 1 },
+          { label: "x = -1", color: "#7c3aed", vertical: [-1] }
+        ],
+        intersections: [[-1, 0], [-1, 4], [3, 4]],
+        viewBox: { xMin: -3, xMax: 5, yMin: -1, yMax: 6 },
+        hint: "¡Cuidado! Revisa bien dónde se cruza y = x + 1 con y = 4: cuando x + 1 = 4, x = 3.",
+        explanation: "Corrigiendo la vista: x inicia en -1 y termina en x = 3 (intersección (3,4))."
+      },
+      {
+        id: 11,
+        level: "Nivel 2 · Rectas",
+        a: 0,
+        b: 4,
+        g1Expr: "x / 2",
+        g2Expr: "x",
+        g1Fn: (x) => x / 2,
+        g2Fn: (x) => x,
+        curves: [
+          { label: "y = x (Techo)", color: "#2563eb", fn: (x) => x },
+          { label: "y = x/2 (Piso)", color: "#e11d48", fn: (x) => x / 2 },
+          { label: "x = 4", color: "#7c3aed", vertical: [4] }
+        ],
+        intersections: [[0, 0], [4, 2], [4, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "La recta inferior pasa por (0,0), (2,1) y (4,2), por lo que su ecuación es y = x/2 (o 0.5*x).",
+        explanation: "Desde x = 0 hasta x = 4, el piso es y = x/2 y el techo es y = x."
+      },
+      {
+        id: 12,
+        level: "Nivel 2 · Rectas",
+        a: -2,
+        b: 2,
+        g1Expr: "-x",
+        g2Expr: "2",
+        g1Fn: (x) => -x,
+        g2Fn: (x) => 2,
+        curves: [
+          { label: "y = 2 (Techo)", color: "#2563eb", fn: (x) => 2 },
+          { label: "y = -x (Piso)", color: "#e11d48", fn: (x) => -x },
+          { label: "x = 2", color: "#7c3aed", vertical: [2] }
+        ],
+        intersections: [[-2, 2], [2, 2], [2, -2]],
+        viewBox: { xMin: -4, xMax: 4, yMin: -3, yMax: 4 },
+        hint: "El vértice superior izquierdo está en (-2, 2) donde y = -x corta a y = 2. A la derecha cierra en x = 2.",
+        explanation: "Intervalo en x: [-2, 2]. Piso: y = -x. Techo: y = 2."
+      },
+
+      // --- NIVEL 3: PARÁBOLAS Y RECTAS (13 - 20) ---
+      {
+        id: 13,
+        level: "Nivel 3 · Parábolas",
+        a: 0,
+        b: 2,
+        g1Expr: "0",
+        g2Expr: "x^2",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => x * x,
+        curves: [
+          { label: "y = x² (Techo)", color: "#2563eb", fn: (x) => x * x },
+          { label: "y = 0 (Piso)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 2", color: "#7c3aed", vertical: [2] }
+        ],
+        intersections: [[0, 0], [2, 0], [2, 4]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "Región bajo la parábola y = x² desde x = 0 hasta x = 2.",
+        explanation: "La región tiene piso en el eje X (y = 0) y techo en la parábola y = x², con x en [0, 2]."
+      },
+      {
+        id: 14,
+        level: "Nivel 3 · Parábolas",
+        a: 0,
+        b: 2,
+        g1Expr: "x^2",
+        g2Expr: "4",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => 4,
+        curves: [
+          { label: "y = 4 (Techo)", color: "#2563eb", fn: (x) => 4 },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x },
+          { label: "x = 0", color: "#7c3aed", vertical: [0] }
+        ],
+        intersections: [[0, 0], [0, 4], [2, 4]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "Ahora la parábola y = x² está por debajo de la recta horizontal y = 4 en el primer cuadrante.",
+        explanation: "El techo es y = 4 y el piso es y = x². Se cruzan en (2, 4), por lo que x va de 0 a 2."
+      },
+      {
+        id: 15,
+        level: "Nivel 3 · Parábolas",
+        a: -2,
+        b: 2,
+        g1Expr: "x^2",
+        g2Expr: "4",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => 4,
+        curves: [
+          { label: "y = 4 (Techo)", color: "#2563eb", fn: (x) => 4 },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[-2, 4], [2, 4], [0, 0]],
+        viewBox: { xMin: -4, xMax: 4, yMin: -1, yMax: 6 },
+        hint: "La parábola y = x² corta a y = 4 en dos puntos simétricos: x = -2 y x = 2.",
+        explanation: "Resolviendo x² = 4 obtenemos x = -2 y x = 2. Dentro de [-2, 2], el piso es y = x² y el techo es y = 4."
+      },
+      {
+        id: 16,
+        level: "Nivel 3 · Parábolas",
+        a: -2,
+        b: 2,
+        g1Expr: "0",
+        g2Expr: "4 - x^2",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => 4 - x * x,
+        curves: [
+          { label: "y = 4 - x² (Techo)", color: "#2563eb", fn: (x) => 4 - x * x },
+          { label: "y = 0 (Piso / Eje X)", color: "#e11d48", fn: (x) => 0 }
+        ],
+        intersections: [[-2, 0], [2, 0], [0, 4]],
+        viewBox: { xMin: -4, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "Es una parábola invertida que abre hacia abajo desde (0, 4) y corta el eje X en -2 y 2.",
+        explanation: "La parábola y = 4 - x² corta a y = 0 en x = -2 y x = 2. El piso es y = 0 y el techo es y = 4 - x²."
+      },
+      {
+        id: 17,
+        level: "Nivel 3 · Parábolas",
+        a: 0,
+        b: 2,
+        g1Expr: "x^2",
+        g2Expr: "2*x",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => 2 * x,
+        curves: [
+          { label: "y = 2x (Techo)", color: "#2563eb", fn: (x) => 2 * x },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[0, 0], [2, 4]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "Iguala x² = 2x para hallar los cortes: x = 0 y x = 2. Entre 0 y 2, la recta 2x está por encima de x².",
+        explanation: "La recta y = 2x (techo) y la parábola y = x² (piso) se intersecan en (0,0) y (2,4)."
+      },
+      {
+        id: 18,
+        level: "Nivel 3 · Parábolas",
+        a: -1,
+        b: 2,
+        g1Expr: "x^2",
+        g2Expr: "x + 2",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => x + 2,
+        curves: [
+          { label: "y = x + 2 (Techo)", color: "#2563eb", fn: (x) => x + 2 },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[-1, 1], [2, 4]],
+        viewBox: { xMin: -3, xMax: 4, yMin: -1, yMax: 6 },
+        hint: "Observa los dos puntos donde la recta y = x + 2 corta a y = x²: (-1, 1) y (2, 4).",
+        explanation: "Resolviendo x² = x + 2 => (x - 2)(x + 1) = 0, tenemos x = -1 y x = 2. El techo es y = x + 2 y el piso es y = x²."
+      },
+      {
+        id: 19,
+        level: "Nivel 3 · Parábolas",
+        a: -2,
+        b: 1,
+        g1Expr: "x^2",
+        g2Expr: "2 - x",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => 2 - x,
+        curves: [
+          { label: "y = 2 - x (Techo)", color: "#2563eb", fn: (x) => 2 - x },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[-2, 4], [1, 1]],
+        viewBox: { xMin: -3, xMax: 3, yMin: -1, yMax: 6 },
+        hint: "La recta decreciente y = 2 - x corta a y = x² en (-2, 4) y en (1, 1).",
+        explanation: "De x = -2 hasta x = 1, la curva superior es y = 2 - x y la inferior es y = x²."
+      },
+      {
+        id: 20,
+        level: "Nivel 3 · Parábolas",
+        a: -1,
+        b: 1,
+        g1Expr: "x^2",
+        g2Expr: "2 - x^2",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => 2 - x * x,
+        curves: [
+          { label: "y = 2 - x² (Techo)", color: "#2563eb", fn: (x) => 2 - x * x },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[-1, 1], [1, 1]],
+        viewBox: { xMin: -3, xMax: 3, yMin: -1, yMax: 3 },
+        hint: "Dos parábolas opuestas que se cruzan en (-1, 1) y (1, 1).",
+        explanation: "Igualando x² = 2 - x² => 2x² = 2 => x = ±1. El techo es y = 2 - x² y el piso es y = x²."
+      },
+
+      // --- NIVEL 4: RAÍCES CUADRADAS, VALOR ABSOLUTO Y CÚBICAS (21 - 30) ---
+      {
+        id: 21,
+        level: "Nivel 4 · Intermedio",
+        a: 0,
+        b: 4,
+        g1Expr: "0",
+        g2Expr: "sqrt(x)",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => Math.sqrt(Math.max(0, x)),
+        curves: [
+          { label: "y = √x (Techo)", color: "#2563eb", fn: (x) => (x >= 0 ? Math.sqrt(x) : null) },
+          { label: "y = 0 (Piso)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 4", color: "#7c3aed", vertical: [4] }
+        ],
+        intersections: [[0, 0], [4, 0], [4, 2]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 4 },
+        hint: "La curva superior es la raíz cuadrada y = √x (usa sqrt(x) en la casilla), desde x = 0 hasta x = 4.",
+        explanation: "Para 0 ≤ x ≤ 4, la región está entre y = 0 (piso) y y = √x (techo)."
+      },
+      {
+        id: 22,
+        level: "Nivel 4 · Intermedio",
+        a: 0,
+        b: 1,
+        g1Expr: "x",
+        g2Expr: "sqrt(x)",
+        g1Fn: (x) => x,
+        g2Fn: (x) => Math.sqrt(Math.max(0, x)),
+        curves: [
+          { label: "y = √x (Techo)", color: "#2563eb", fn: (x) => (x >= 0 ? Math.sqrt(x) : null) },
+          { label: "y = x (Piso)", color: "#e11d48", fn: (x) => x }
+        ],
+        intersections: [[0, 0], [1, 1]],
+        viewBox: { xMin: -0.5, xMax: 2.5, yMin: -0.5, yMax: 2.5 },
+        hint: "Entre 0 y 1, la raíz cuadrada √x es MAYOR que x. Se cruzan en (0,0) y (1,1).",
+        explanation: "En el intervalo [0, 1], √x ≥ x. Así el techo es sqrt(x) y el piso es x."
+      },
+      {
+        id: 23,
+        level: "Nivel 4 · Intermedio",
+        a: 0,
+        b: 1,
+        g1Expr: "x^2",
+        g2Expr: "sqrt(x)",
+        g1Fn: (x) => x * x,
+        g2Fn: (x) => Math.sqrt(Math.max(0, x)),
+        curves: [
+          { label: "y = √x (Techo)", color: "#2563eb", fn: (x) => (x >= 0 ? Math.sqrt(x) : null) },
+          { label: "y = x² (Piso)", color: "#e11d48", fn: (x) => x * x }
+        ],
+        intersections: [[0, 0], [1, 1]],
+        viewBox: { xMin: -0.5, xMax: 2.5, yMin: -0.5, yMax: 2.5 },
+        hint: "La famosa lente entre y = √x y y = x² en el primer cuadrante, con vértices en (0,0) y (1,1).",
+        explanation: "Ambas curvas se cortan en (0,0) y (1,1). En [0,1], y = √x está arriba y y = x² está abajo."
+      },
+      {
+        id: 24,
+        level: "Nivel 4 · Intermedio",
+        a: -2,
+        b: 2,
+        g1Expr: "abs(x)",
+        g2Expr: "2",
+        g1Fn: (x) => Math.abs(x),
+        g2Fn: (x) => 2,
+        curves: [
+          { label: "y = 2 (Techo)", color: "#2563eb", fn: (x) => 2 },
+          { label: "y = |x| (Piso)", color: "#e11d48", fn: (x) => Math.abs(x) }
+        ],
+        intersections: [[-2, 2], [2, 2], [0, 0]],
+        viewBox: { xMin: -4, xMax: 4, yMin: -1, yMax: 4 },
+        hint: "La curva en forma de 'V' es y = |x| (escribe abs(x)). Corta a y = 2 en x = -2 y x = 2.",
+        explanation: "La función valor absoluto y = |x| actúa como piso de -2 a 2, y la recta y = 2 es el techo."
+      },
+      {
+        id: 25,
+        level: "Nivel 4 · Intermedio",
+        a: -1,
+        b: 1,
+        g1Expr: "abs(x)",
+        g2Expr: "2 - x^2",
+        g1Fn: (x) => Math.abs(x),
+        g2Fn: (x) => 2 - x * x,
+        curves: [
+          { label: "y = 2 - x² (Techo)", color: "#2563eb", fn: (x) => 2 - x * x },
+          { label: "y = |x| (Piso)", color: "#e11d48", fn: (x) => Math.abs(x) }
+        ],
+        intersections: [[-1, 1], [1, 1], [0, 0], [0, 2]],
+        viewBox: { xMin: -3, xMax: 3, yMin: -1, yMax: 3 },
+        hint: "El piso es y = |x| (abs(x)) y el techo es la parábola y = 2 - x². Se intersecan en (-1, 1) y (1, 1).",
+        explanation: "Para -1 ≤ x ≤ 1, y = |x| está por debajo de y = 2 - x²."
+      },
+      {
+        id: 26,
+        level: "Nivel 4 · Intermedio",
+        a: 0,
+        b: 2,
+        g1Expr: "0",
+        g2Expr: "x^3",
+        g1Fn: (x) => 0,
+        g2Fn: (x) => x * x * x,
+        curves: [
+          { label: "y = x³ (Techo)", color: "#2563eb", fn: (x) => x * x * x },
+          { label: "y = 0 (Piso)", color: "#e11d48", fn: (x) => 0 },
+          { label: "x = 2", color: "#7c3aed", vertical: [2] }
+        ],
+        intersections: [[0, 0], [2, 0], [2, 8]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 9 },
+        hint: "La curva cúbica y = x³ sube desde (0,0) hasta (2,8).",
+        explanation: "Intervalo en x: [0, 2]. Piso: y = 0. Techo: y = x³."
+      },
+      {
+        id: 27,
+        level: "Nivel 4 · Intermedio",
+        a: 0,
+        b: 1,
+        g1Expr: "x^3",
+        g2Expr: "x",
+        g1Fn: (x) => x * x * x,
+        g2Fn: (x) => x,
+        curves: [
+          { label: "y = x (Techo)", color: "#2563eb", fn: (x) => x },
+          { label: "y = x³ (Piso)", color: "#e11d48", fn: (x) => x * x * x }
+        ],
+        intersections: [[0, 0], [1, 1]],
+        viewBox: { xMin: -0.5, xMax: 2.5, yMin: -0.5, yMax: 2.5 },
+        hint: "En [0, 1], x³ ≤ x. Las curvas se cruzan en (0, 0) y (1, 1).",
+        explanation: "En el primer cuadrante, x³ = x da x = 0 y x = 1. El techo es y = x y el piso es y = x³."
+      },
+      {
+        id: 28,
+        level: "Nivel 5 · Desafío",
+        a: -1,
+        b: 3,
+        g1Expr: "x^2 - 2*x",
+        g2Expr: "3",
+        g1Fn: (x) => x * x - 2 * x,
+        g2Fn: (x) => 3,
+        curves: [
+          { label: "y = 3 (Techo)", color: "#2563eb", fn: (x) => 3 },
+          { label: "y = x² - 2x (Piso)", color: "#e11d48", fn: (x) => x * x - 2 * x }
+        ],
+        intersections: [[-1, 3], [3, 3], [1, -1]],
+        viewBox: { xMin: -3, xMax: 5, yMin: -2, yMax: 5 },
+        hint: "La parábola y = x² - 2x tiene vértice en (1, -1) y corta a la recta y = 3 en x = -1 y x = 3.",
+        explanation: "Resolviendo x² - 2x = 3 => (x - 3)(x + 1) = 0, obtenemos x = -1 y x = 3. El piso es y = x² - 2x y el techo es y = 3."
+      },
+      {
+        id: 29,
+        level: "Nivel 5 · Desafío",
+        a: 0,
+        b: 3,
+        g1Expr: "x^2 - 2*x",
+        g2Expr: "x",
+        g1Fn: (x) => x * x - 2 * x,
+        g2Fn: (x) => x,
+        curves: [
+          { label: "y = x (Techo)", color: "#2563eb", fn: (x) => x },
+          { label: "y = x² - 2x (Piso)", color: "#e11d48", fn: (x) => x * x - 2 * x }
+        ],
+        intersections: [[0, 0], [3, 3], [1, -1]],
+        viewBox: { xMin: -2, xMax: 5, yMin: -2, yMax: 5 },
+        hint: "Iguala x² - 2x = x => x² - 3x = 0. Los puntos de intersección son (0, 0) y (3, 3).",
+        explanation: "Desde x = 0 hasta x = 3, la recta y = x está siempre por encima de la parábola y = x² - 2x."
+      },
+      {
+        id: 30,
+        level: "Nivel 5 · Desafío",
+        a: -1,
+        b: 3,
+        g1Expr: "x - 1",
+        g2Expr: "sqrt(x + 1)",
+        g1Fn: (x) => x - 1,
+        g2Fn: (x) => (x >= -1 ? Math.sqrt(x + 1) : 0),
+        curves: [
+          { label: "y = √(x + 1) (Techo)", color: "#2563eb", fn: (x) => (x >= -1 ? Math.sqrt(x + 1) : null) },
+          { label: "y = x - 1 (Piso)", color: "#e11d48", fn: (x) => x - 1 }
+        ],
+        intersections: [[-1, 0], [0, -1], [3, 2]],
+        viewBox: { xMin: -2, xMax: 5, yMin: -2, yMax: 4 },
+        hint: "¡Observa con lupa la parte izquierda! La raíz y = √(x + 1) empieza en (-1, 0) y la recta y = x - 1 también pasa por (-1, -2)? No: en x = -1, x - 1 = -2, ¡espera! Revisa el dibujo: ambas se cruzan en (3, 2) y en x = -1 la raíz vale 0 mientras y = x - 1 vale -2, así que x = -1 cierra verticalmente o revisa el área sombreada.",
+        explanation: "El extremo izquierdo ocurre en x = -1 (donde nace √(x + 1)) y el derecho en la intersección (3, 2). El techo es sqrt(x + 1) y el piso es x - 1."
+      }
+    ];
+
+    // Ajuste fino para que el ejercicio 10 tenga también intersección entera exactísima y sin ambigüedad:
+    // En ej. 10: a = -1, b = 3, g1 = x + 1, g2 = 4 -> intersecciones (-1, 0), (-1, 4), (3, 4).
+    PROBLEMS_DATA[9].b = 3;
+    PROBLEMS_DATA[9].hint = "La recta y = x + 1 sube desde (-1, 0) hasta cortar a y = 4 en (3, 4). A la izquierda cierra en x = -1.";
+
+    // Ajuste fino para el ejercicio 30: para que sea 100% acotado solo por las curvas sin tramo vertical extra,
+    // usamos y = sqrt(x + 1) y y = (x + 1)/2, que se cruzan exactamente en (-1, 0) y (3, 2).
+    PROBLEMS_DATA[29] = {
+      id: 30,
+      level: "Nivel 5 · Desafío",
+      a: -1,
+      b: 3,
+      g1Expr: "(x + 1)/2",
+      g2Expr: "sqrt(x + 1)",
+      g1Fn: (x) => (x + 1) / 2,
+      g2Fn: (x) => (x >= -1 ? Math.sqrt(x + 1) : 0),
+      curves: [
+        { label: "y = √(x + 1) (Techo)", color: "#2563eb", fn: (x) => (x >= -1 ? Math.sqrt(x + 1) : null) },
+        { label: "y = (x + 1)/2 (Piso)", color: "#e11d48", fn: (x) => (x + 1) / 2 }
+      ],
+      intersections: [[-1, 0], [3, 2]],
+      viewBox: { xMin: -2, xMax: 5, yMin: -1, yMax: 4 },
+      hint: "Ambas curvas se cortan exactamente en (-1, 0) y (3, 2). Usa sqrt(x+1) para el techo y (x+1)/2 para el piso.",
+      explanation: "Igualando √(x + 1) = (x + 1)/2 obtenemos x + 1 = 0 => x = -1 y x + 1 = 4 => x = 3. El techo es sqrt(x + 1) y el piso es (x + 1)/2."
+    };
+
+    /**
+     * ============================================================================
+     * PARSER Y EVALUADOR MATEMÁTICO ROBUSTO (SIMBÓLICO + NUMÉRICO)
+     * Convierte entradas del estudiante como "2x", "x²", "√x", "|x|", "1/2 x"
+     * en funciones evaluables en JavaScript con seguridad y alta precisión.
+     * ============================================================================
+     */
+    function compileMathExpression(rawInput) {
+      if (typeof rawInput !== "string") return null;
+      let expr = rawInput.trim().toLowerCase();
+      if (!expr) return null;
+
+      // Normalizar símbolos Unicode comunes
+      expr = expr
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/√\s*\(/g, "sqrt(")
+        .replace(/√\s*([a-z0-9.]+)/g, "sqrt($1)");
+
+      // Convertir valor absoluto |...| en abs(...)
+      // Soporta expresiones simples dentro de barras verticales
+      let prevExpr;
+      do {
+        prevExpr = expr;
+        expr = expr.replace(/\|([^|]+)\|/g, "abs($1)");
+      } while (expr !== prevExpr);
+
+      // Eliminar espacios
+      expr = expr.replace(/\s+/g, "");
+
+      // Validar caracteres permitidos (solo letras de funciones conocidas, números, operadores y x)
+      const strippedFuncs = expr.replace(/\b(sqrt|abs|sin|cos|tan|exp|log|ln|pi|e)\b/g, "");
+      if (/[^0-9x+\-*/^().,]/.test(strippedFuncs)) {
+        return null;
+      }
+
+      // Multiplicación implícita:
+      // 1) número seguido de x o paréntesis o función: 2x -> 2*x, 2(x+1) -> 2*(x+1), 2sqrt(x) -> 2*sqrt(x)
+      expr = expr.replace(/(\d)(x|\(|sqrt|abs|pi|e)/g, "$1*$2");
+      // 2) x seguido de paréntesis o número: x(x+1) -> x*(x+1)
+      expr = expr.replace(/(x|\))(\(|x|\d|sqrt|abs)/g, "$1*$2");
+
+      // Reemplazar potencias ^ por **
+      expr = expr.replace(/\^/g, "**");
+
+      // Reemplazar funciones y constantes matemáticas a Math.*
+      expr = expr
+        .replace(/\bsqrt\b/g, "Math.sqrt")
+        .replace(/\babs\b/g, "Math.abs")
+        .replace(/\bsin\b/g, "Math.sin")
+        .replace(/\bcos\b/g, "Math.cos")
+        .replace(/\btan\b/g, "Math.tan")
+        .replace(/\bexp\b/g, "Math.exp")
+        .replace(/\bln\b/g, "Math.log")
+        .replace(/\blog\b/g, "Math.log10")
+        .replace(/\bpi\b/g, "Math.PI")
+        .replace(/\be\b/g, "Math.E");
+
+      try {
+        const fn = new Function("x", `"use strict"; return (${expr});`);
+        // Prueba rápida de ejecución
+        const testVal = fn(0.5);
+        if (typeof testVal !== "number") return null;
+        return fn;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /**
+     * Compara si dos expresiones matemáticas fUser y fTarget son equivalentes
+     * en el intervalo [a, b] (o como constantes si isConstant = true).
+     */
+    function areExpressionsEquivalent(userStr, targetFn, a, b, isConstant = false) {
+      const userFn = compileMathExpression(userStr);
+      if (!userFn) return { validSyntax: false, equal: false };
+
+      if (isConstant) {
+        const valUser = userFn(0);
+        const valTarget = targetFn(0);
+        // Verificar también que el usuario no haya puesto una variable x en un límite constante
+        const valUserAtOne = userFn(1.2345);
+        if (!Number.isFinite(valUser) || Math.abs(valUser - valUserAtOne) > 1e-7) {
+          return { validSyntax: true, equal: false, notConstant: true };
+        }
+        return {
+          validSyntax: true,
+          equal: Math.abs(valUser - valTarget) < 1e-5
+        };
+      }
+
+      // Muestrear 25 puntos interiores en (a, b) para evitar singularidades en los extremos
+      const samples = 25;
+      const span = b - a;
+      let validComparisons = 0;
+
+      for (let i = 1; i <= samples; i++) {
+        const x = a + (span * i) / (samples + 1);
+        const yU = userFn(x);
+        const yT = targetFn(x);
+        if (!Number.isFinite(yU) || !Number.isFinite(yT)) {
+          return { validSyntax: true, equal: false };
+        }
+        if (Math.abs(yU - yT) > 1e-4) {
+          return { validSyntax: true, equal: false };
+        }
+        validComparisons++;
+      }
+
+      return { validSyntax: true, equal: validComparisons === samples };
+    }
+
+    /**
+     * ============================================================================
+     * ESTADO DE LA APLICACIÓN
+     * ============================================================================
+     */
+    let orderIndices = PROBLEMS_DATA.map((_, idx) => idx);
+    let currentPos = 0; // Posición actual (0..29)
+    // Estado por problema (indexado por problem.id): { status: 'pending'|'correct'|'wrong', answers: {a,b,g1,g2} }
+    const userProgress = {};
+    PROBLEMS_DATA.forEach((p) => {
+      userProgress[p.id] = {
+        status: "pending",
+        answers: { a: "", b: "", g1: "", g2: "" }
+      };
+    });
+
+    let activeInputId = "input-a";
+    let scanRatio = 0.5; // 0..1 dentro de [a, b]
+    let isAnimatingScan = false;
+    let animationFrameId = null;
+
+    // Referencias DOM
+    const canvas = document.getElementById("cartesian-canvas");
+    const ctx = canvas.getContext("2d");
+    const cursorCoordsEl = document.getElementById("cursor-coords");
+    const questionNavEl = document.getElementById("question-nav");
+    const badgeLevelEl = document.getElementById("badge-level");
+    const problemTitleEl = document.getElementById("problem-title");
+    const curveLegendEl = document.getElementById("curve-legend");
+    const toggleCoordsEl = document.getElementById("toggle-coords");
+    const scanSliderEl = document.getElementById("scan-slider");
+    const scanXValEl = document.getElementById("scan-x-val");
+    const btnAnimateScan = document.getElementById("btn-animate-scan");
+    const btnAnimateText = document.getElementById("btn-animate-text");
+
+    const inputs = {
+      a: document.getElementById("input-a"),
+      b: document.getElementById("input-b"),
+      g1: document.getElementById("input-g1"),
+      g2: document.getElementById("input-g2")
+    };
+
+    const feedbackBoxEl = document.getElementById("feedback-box");
+    const activeFieldBadgeEl = document.getElementById("active-field-badge");
+
+    function getCurrentProblem() {
+      return PROBLEMS_DATA[orderIndices[currentPos]];
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DEL PLANO CARTESIANO DE ALTA PRECISIÓN (CANVAS)
+     * ============================================================================
+     */
+    function drawCartesianPlane() {
+      const problem = getCurrentProblem();
+      const wrapper = document.getElementById("canvas-wrapper");
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(280, Math.floor(rect.width));
+
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const { xMin, xMax, yMin, yMax } = problem.viewBox;
+      const padLeft = 36;
+      const padRight = 22;
+      const padTop = 22;
+      const padBottom = 34;
+
+      const plotW = size - padLeft - padRight;
+      const plotH = size - padTop - padBottom;
+
+      const toPxX = (x) => padLeft + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toPxY = (y) => padTop + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // 1. Fondo blanco limpio
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. Subcuadrícula (cada 0.5 unidades)
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 1;
+      for (let x = Math.ceil(xMin * 2) / 2; x <= xMax; x += 0.5) {
+        const px = toPxX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin * 2) / 2; y <= yMax; y += 0.5) {
+        const py = toPxY(y);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+      }
+
+      // 3. Cuadrícula principal (cada 1 unidad entera)
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.1;
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        const px = toPxX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+        const py = toPxY(y);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+      }
+
+      // 4. Sombreado del área acotada D (Región Tipo I)
+      ctx.save();
+      ctx.beginPath();
+      const steps = 220;
+      const a = problem.a;
+      const b = problem.b;
+
+      // Recorrer techo g2(x) de a -> b
+      for (let i = 0; i <= steps; i++) {
+        const x = a + ((b - a) * i) / steps;
+        const y = problem.g2Fn(x);
+        const px = toPxX(x);
+        const py = toPxY(y);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      // Recorrer piso g1(x) de b -> a
+      for (let i = steps; i >= 0; i--) {
+        const x = a + ((b - a) * i) / steps;
+        const y = problem.g1Fn(x);
+        const px = toPxX(x);
+        const py = toPxY(y);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      // Relleno degradado suave + patrón diagonal sutil
+      const grad = ctx.createLinearGradient(toPxX(a), toPxY(yMax), toPxX(b), toPxY(yMin));
+      grad.addColorStop(0, "rgba(79, 70, 229, 0.20)");
+      grad.addColorStop(1, "rgba(14, 165, 233, 0.22)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Líneas diagonales suaves dentro de la región sombreada
+      ctx.clip();
+      ctx.strokeStyle = "rgba(79, 70, 229, 0.14)";
+      ctx.lineWidth = 1.2;
+      for (let d = -size; d < size * 2; d += 12) {
+        ctx.beginPath();
+        ctx.moveTo(d, 0);
+        ctx.lineTo(d - size, size);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Etiqueta "D" en el centroide visual de la región
+      const xMid = (a + b) / 2;
+      const yMid = (problem.g1Fn(xMid) + problem.g2Fn(xMid)) / 2;
+      ctx.save();
+      ctx.font = "italic bold 20px 'STIX Two Text', serif";
+      ctx.fillStyle = "rgba(49, 46, 129, 0.78)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("D", toPxX(xMid), toPxY(yMid));
+      ctx.restore();
+
+      // 5. Ejes Coordenados X e Y con flechas y numeración entera
+      const originX = Math.min(Math.max(toPxX(0), padLeft), padLeft + plotW);
+      const originY = Math.min(Math.max(toPxY(0), padTop), padTop + plotH);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.8;
+
+      // Eje X
+      if (yMin <= 0 && yMax >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(padLeft - 4, originY);
+        ctx.lineTo(padLeft + plotW + 8, originY);
+        ctx.stroke();
+        // Flecha X
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(padLeft + plotW + 10, originY);
+        ctx.lineTo(padLeft + plotW + 3, originY - 4);
+        ctx.lineTo(padLeft + plotW + 3, originY + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Eje Y
+      if (xMin <= 0 && xMax >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop + plotH + 4);
+        ctx.lineTo(originX, padTop - 8);
+        ctx.stroke();
+        // Flecha Y
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop - 10);
+        ctx.lineTo(originX - 4, padTop - 3);
+        ctx.lineTo(originX + 4, padTop - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Etiquetas de ejes X e Y
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "italic bold 13px 'STIX Two Text', serif";
+      ctx.fillText("x", padLeft + plotW + 12, originY + 4);
+      ctx.fillText("y", originX + 7, padTop - 8);
+
+      // Números en los ejes
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#475569";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        if (x === 0) continue;
+        const px = toPxX(x);
+        const labelY = (yMin <= 0 && yMax >= 0) ? originY + 5 : padTop + plotH + 5;
+        ctx.fillText(String(x), px, labelY);
+      }
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+        if (y === 0) continue;
+        const py = toPxY(y);
+        const labelX = (xMin <= 0 && xMax >= 0) ? originX - 6 : padLeft - 6;
+        ctx.fillText(String(y), labelX, py);
+      }
+
+      // Origen "0"
+      if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillText("0", originX - 5, originY + 4);
+      }
+
+      // 6. Dibujar cada curva frontera con su color distintivo
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padLeft, padTop, plotW, plotH);
+      ctx.clip();
+
+      problem.curves.forEach((curve) => {
+        ctx.strokeStyle = curve.color;
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([]);
+
+        if (curve.vertical) {
+          // Rectas verticales x = c (dibujadas en todo el alto o tramo relevante)
+          ctx.setLineDash([6, 4]);
+          curve.vertical.forEach((vx) => {
+            const px = toPxX(vx);
+            ctx.beginPath();
+            ctx.moveTo(px, padTop);
+            ctx.lineTo(px, padTop + plotH);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+        } else if (curve.fn) {
+          ctx.beginPath();
+          let started = false;
+          const curveSteps = 320;
+          for (let i = 0; i <= curveSteps; i++) {
+            const x = xMin + ((xMax - xMin) * i) / curveSteps;
+            const y = curve.fn(x);
+            if (y === null || !Number.isFinite(y) || y < yMin - 2 || y > yMax + 2) {
+              started = false;
+              continue;
+            }
+            const px = toPxX(x);
+            const py = toPxY(y);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+      });
+
+      // 7. Flecha interactiva de Barrido Vertical Tipo I (dy dx)
+      const scanX = a + (b - a) * scanRatio;
+      const yBottom = problem.g1Fn(scanX);
+      const yTop = problem.g2Fn(scanX);
+      const pxScan = toPxX(scanX);
+      const pyBottom = toPxY(yBottom);
+      const pyTop = toPxY(yTop);
+
+      // Línea guía punteada vertical hasta el eje X
+      ctx.save();
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pxScan, originY);
+      ctx.lineTo(pxScan, pyBottom);
+      ctx.stroke();
+      ctx.restore();
+
+      // Segmento grueso de flecha vertical dentro de la región D
+      if (Math.abs(pyBottom - pyTop) > 2) {
+        ctx.save();
+        ctx.strokeStyle = "#059669";
+        ctx.fillStyle = "#059669";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pxScan, pyBottom);
+        ctx.lineTo(pxScan, pyTop + 5);
+        ctx.stroke();
+
+        // Punta de flecha superior (salida en techo)
+        ctx.beginPath();
+        ctx.moveTo(pxScan, pyTop);
+        ctx.lineTo(pxScan - 5, pyTop + 9);
+        ctx.lineTo(pxScan + 5, pyTop + 9);
+        ctx.closePath();
+        ctx.fill();
+
+        // Punto de entrada inferior (piso)
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.arc(pxScan, pyBottom, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Punto de salida superior (techo)
+        ctx.fillStyle = "#2563eb";
+        ctx.beginPath();
+        ctx.arc(pxScan, pyTop, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore(); // Fin clip plot area
+
+      // 8. Puntos de intersección con coordenadas enteras exactas
+      problem.intersections.forEach(([ix, iy]) => {
+        const px = toPxX(ix);
+        const py = toPxY(iy);
+
+        // Halo blanco + punto oscuro
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (toggleCoordsEl.checked) {
+          const text = `(${ix}, ${iy})`;
+          ctx.font = "600 11px 'JetBrains Mono', monospace";
+          const metrics = ctx.measureText(text);
+          const boxW = metrics.width + 10;
+          const boxH = 18;
+
+          // Posicionar etiqueta inteligentemente para no salirse del borde
+          let offsetX = 8;
+          let offsetY = -18;
+          if (px + boxW + 10 > padLeft + plotW) offsetX = -boxW - 8;
+          if (py - boxH - 6 < padTop) offsetY = 8;
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.beginPath();
+          ctx.roundRect(px + offsetX, py + offsetY, boxW, boxH, 5);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, px + offsetX + 5, py + offsetY + boxH / 2 + 0.5);
+        }
+      });
+
+      // Actualizar texto del deslizador de barrido
+      scanXValEl.textContent = `x = ${scanX.toFixed(2)}`;
+
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * ACTUALIZACIÓN DE INTERFAZ Y NAVEGACIÓN ENTRE LOS 30 EJERCICIOS
+     * ============================================================================
+     */
+    function renderQuestionNav() {
+      questionNavEl.innerHTML = "";
+      orderIndices.forEach((probIdx, pos) => {
+        const prob = PROBLEMS_DATA[probIdx];
+        const state = userProgress[prob.id].status;
+        const isCurrent = pos === currentPos;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = pos + 1;
+
+        let baseClasses =
+          "w-7 h-7 rounded-lg text-xs font-bold shrink-0 transition flex items-center justify-center cursor-pointer border ";
+
+        if (isCurrent) {
+          baseClasses += "ring-2 ring-indigo-500 ring-offset-1 ";
+        }
+
+        if (state === "correct") {
+          baseClasses += "bg-emerald-500 text-white border-emerald-600";
+        } else if (state === "wrong") {
+          baseClasses += "bg-rose-500 text-white border-rose-600";
+        } else if (isCurrent) {
+          baseClasses += "bg-indigo-600 text-white border-indigo-700";
+        } else {
+          baseClasses += "bg-white hover:bg-slate-100 text-slate-700 border-slate-300";
+        }
+
+        btn.className = baseClasses;
+        btn.title = `Ejercicio ${pos + 1}: ${prob.level}`;
+        btn.addEventListener("click", () => {
+          saveCurrentInputsToState();
+          currentPos = pos;
+          loadCurrentProblem();
+        });
+
+        questionNavEl.appendChild(btn);
+      });
+
+      // Asegurar que el botón activo sea visible en el scroll horizontal
+      const activeBtn = questionNavEl.children[currentPos];
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function updateStatsUI() {
+      let correctCount = 0;
+      let wrongCount = 0;
+      PROBLEMS_DATA.forEach((p) => {
+        if (userProgress[p.id].status === "correct") correctCount++;
+        else if (userProgress[p.id].status === "wrong") wrongCount++;
+      });
+
+      const scorePct = Math.round((correctCount / PROBLEMS_DATA.length) * 100);
+      document.getElementById("stat-correct").textContent = correctCount;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+      document.getElementById("stat-score").textContent = `${scorePct}%`;
+    }
+
+    function saveCurrentInputsToState() {
+      const prob = getCurrentProblem();
+      userProgress[prob.id].answers = {
+        a: inputs.a.value,
+        b: inputs.b.value,
+        g1: inputs.g1.value,
+        g2: inputs.g2.value
+      };
+    }
+
+    function clearInputValidationClasses() {
+      Object.values(inputs).forEach((inp) => {
+        inp.classList.remove("state-correct", "state-wrong");
+      });
+    }
+
+    function loadCurrentProblem() {
+      const prob = getCurrentProblem();
+      const saved = userProgress[prob.id];
+
+      // Encabezados
+      badgeLevelEl.textContent = prob.level;
+      problemTitleEl.textContent = `Ejercicio ${currentPos + 1} de ${PROBLEMS_DATA.length}`;
+      document.getElementById("footer-progress-text").textContent = `Pregunta ${currentPos + 1} de ${PROBLEMS_DATA.length}`;
+
+      // Leyenda de curvas con sus colores exactos
+      curveLegendEl.innerHTML = "";
+      prob.curves.forEach((curve) => {
+        const badge = document.createElement("span");
+        badge.className =
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border bg-slate-50";
+        badge.style.borderColor = curve.color + "55";
+        badge.style.color = "#1e293b";
+
+        const dot = document.createElement("span");
+        dot.className = "w-3 h-3 rounded-full shrink-0";
+        dot.style.backgroundColor = curve.color;
+
+        const txt = document.createElement("span");
+        txt.className = "mono-font";
+        txt.textContent = curve.label;
+
+        badge.appendChild(dot);
+        badge.appendChild(txt);
+        curveLegendEl.appendChild(badge);
+      });
+
+      // Restaurar valores en casillas
+      inputs.a.value = saved.answers.a || "";
+      inputs.b.value = saved.answers.b || "";
+      inputs.g1.value = saved.answers.g1 || "";
+      inputs.g2.value = saved.answers.g2 || "";
+
+      clearInputValidationClasses();
+      feedbackBoxEl.classList.add("hidden");
+
+      // Si ya estaba resuelto correctamente, marcar visualmente
+      if (saved.status === "correct") {
+        Object.values(inputs).forEach((inp) => inp.classList.add("state-correct"));
+      }
+
+      // Botones Anterior / Siguiente
+      document.getElementById("btn-prev").disabled = currentPos === 0;
+      document.getElementById("btn-next").disabled = currentPos === PROBLEMS_DATA.length - 1;
+
+      // Reiniciar posición de barrido al centro
+      scanRatio = 0.5;
+      scanSliderEl.value = 50;
+
+      renderQuestionNav();
+      updateStatsUI();
+      drawCartesianPlane();
+    }
+
+    /**
+     * ============================================================================
+     * VERIFICACIÓN DE RESPUESTAS Y RETROALIMENTACIÓN PEDAGÓGICA
+     * ============================================================================
+     */
+    function verifyAnswer() {
+      const prob = getCurrentProblem();
+      saveCurrentInputsToState();
+      clearInputValidationClasses();
+
+      const resA = areExpressionsEquivalent(inputs.a.value, () => prob.a, prob.a, prob.b, true);
+      const resB = areExpressionsEquivalent(inputs.b.value, () => prob.b, prob.a, prob.b, true);
+      const resG1 = areExpressionsEquivalent(inputs.g1.value, prob.g1Fn, prob.a, prob.b, false);
+      const resG2 = areExpressionsEquivalent(inputs.g2.value, prob.g2Fn, prob.a, prob.b, false);
+
+      const results = { a: resA, b: resB, g1: resG1, g2: resG2 };
+      const allCorrect = resA.equal && resB.equal && resG1.equal && resG2.equal;
+
+      // Aplicar estilos a cada casilla
+      Object.entries(results).forEach(([key, r]) => {
+        if (r.equal) {
+          inputs[key].classList.add("state-correct");
+        } else {
+          inputs[key].classList.add("state-wrong");
+        }
+      });
+
+      feedbackBoxEl.classList.remove("hidden");
+
+      if (allCorrect) {
+        userProgress[prob.id].status = "correct";
+        feedbackBoxEl.className =
+          "mt-4 rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm animate-feedback";
+        feedbackBoxEl.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</div>
+            <div>
+              <p class="font-bold text-emerald-950">¡Excelente trabajo! Los 4 límites son correctos.</p>
+              <p class="mt-1 text-emerald-800 text-xs leading-relaxed">${prob.explanation}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        userProgress[prob.id].status = "wrong";
+        const diagnosticList = [];
+
+        if (!resA.validSyntax) {
+          diagnosticList.push("• <strong>x inf (a):</strong> La expresión ingresada no es válida o está vacía.");
+        } else if (resA.notConstant) {
+          diagnosticList.push("• <strong>x inf (a):</strong> En una región Tipo I, el límite inferior de <em>x</em> debe ser una constante numérica.");
+        } else if (!resA.equal) {
+          diagnosticList.push("• <strong>x inf (a):</strong> Revisa el extremo más a la izquierda de la región sombreada.");
+        }
+
+        if (!resB.validSyntax) {
+          diagnosticList.push("• <strong>x sup (b):</strong> La expresión ingresada no es válida o está vacía.");
+        } else if (resB.notConstant) {
+          diagnosticList.push("• <strong>x sup (b):</strong> El límite superior de <em>x</em> debe ser una constante numérica.");
+        } else if (!resB.equal) {
+          diagnosticList.push("• <strong>x sup (b):</strong> Revisa el extremo más a la derecha de la región sombreada.");
+        }
+
+        if (!resG1.validSyntax) {
+          diagnosticList.push("• <strong>y inf (piso):</strong> Revisa la sintaxis (ej. usa <code>x^2</code>, <code>sqrt(x)</code>, <code>2*x</code>).");
+        } else if (!resG1.equal) {
+          diagnosticList.push("• <strong>y inf (piso):</strong> Observa la curva inferior por donde <em>entra</em> la flecha vertical.");
+        }
+
+        if (!resG2.validSyntax) {
+          diagnosticList.push("• <strong>y sup (techo):</strong> Revisa la sintaxis (ej. usa <code>4 - x^2</code> o <code>sqrt(x)</code>).");
+        } else if (!resG2.equal) {
+          diagnosticList.push("• <strong>y sup (techo):</strong> Observa la curva superior por donde <em>sale</em> la flecha vertical.");
+        }
+
+        feedbackBoxEl.className =
+          "mt-4 rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-900 text-sm animate-feedback";
+        feedbackBoxEl.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">!</div>
+            <div>
+              <p class="font-bold text-rose-950">Algunos límites necesitan ajuste:</p>
+              <ul class="mt-1.5 space-y-1 text-xs text-rose-800 leading-relaxed">
+                ${diagnosticList.join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      renderQuestionNav();
+      updateStatsUI();
+    }
+
+    function showHint() {
+      const prob = getCurrentProblem();
+      feedbackBoxEl.classList.remove("hidden");
+      feedbackBoxEl.className =
+        "mt-4 rounded-xl p-4 border bg-amber-50 border-amber-200 text-amber-950 text-sm animate-feedback";
+      feedbackBoxEl.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <span class="text-lg leading-none">💡</span>
+          <div>
+            <p class="font-bold text-amber-900">Pista para este ejercicio:</p>
+            <p class="mt-1 text-xs text-amber-800 leading-relaxed">${prob.hint}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function showSolution() {
+      const prob = getCurrentProblem();
+      inputs.a.value = String(prob.a);
+      inputs.b.value = String(prob.b);
+      inputs.g1.value = prob.g1Expr;
+      inputs.g2.value = prob.g2Expr;
+
+      saveCurrentInputsToState();
+      clearInputValidationClasses();
+
+      feedbackBoxEl.classList.remove("hidden");
+      feedbackBoxEl.className =
+        "mt-4 rounded-xl p-4 border bg-indigo-50 border-indigo-200 text-indigo-950 text-sm animate-feedback";
+      feedbackBoxEl.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <span class="text-lg leading-none">📐</span>
+          <div>
+            <p class="font-bold text-indigo-900">Solución completa (Región Tipo I):</p>
+            <div class="mt-1.5 mono-font text-xs bg-white/80 p-2.5 rounded-lg border border-indigo-200 text-slate-800">
+              x ∈ [${prob.a}, ${prob.b}] &nbsp;|&nbsp; y ∈ [${prob.g1Expr}, ${prob.g2Expr}]
+            </div>
+            <p class="mt-1.5 text-xs text-indigo-800 leading-relaxed">${prob.explanation}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * EVENTOS DE INTERACCIÓN (TECLADO RÁPIDO, ANIMACIÓN, MOUSE EN CANVAS)
+     * ============================================================================
+     */
+    const fieldLabels = {
+      "input-a": "x inf (a)",
+      "input-b": "x sup (b)",
+      "input-g1": "y inf (piso)",
+      "input-g2": "y sup (techo)"
+    };
+
+    Object.values(inputs).forEach((inp) => {
+      inp.addEventListener("focus", () => {
+        activeInputId = inp.id;
+        activeFieldBadgeEl.textContent = `Casilla: ${fieldLabels[inp.id]}`;
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          verifyAnswer();
+        }
+      });
+    });
+
+    // Botones del teclado matemático rápido
+    document.querySelectorAll(".keypad-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetInput = document.getElementById(activeInputId) || inputs.a;
+        const action = btn.getAttribute("data-action");
+        if (action === "clear-field") {
+          targetInput.value = "";
+          targetInput.focus();
+          return;
+        }
+        const token = btn.getAttribute("data-insert");
+        const start = targetInput.selectionStart ?? targetInput.value.length;
+        const end = targetInput.selectionEnd ?? targetInput.value.length;
+        const currentVal = targetInput.value;
+        targetInput.value = currentVal.slice(0, start) + token + currentVal.slice(end);
+        targetInput.focus();
+        const newCursor = start + token.length;
+        targetInput.setSelectionRange(newCursor, newCursor);
+      });
+    });
+
+    // Control deslizante de barrido
+    scanSliderEl.addEventListener("input", (e) => {
+      if (isAnimatingScan) stopScanAnimation();
+      scanRatio = Number(e.target.value) / 100;
+      drawCartesianPlane();
+    });
+
+    function stopScanAnimation() {
+      isAnimatingScan = false;
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      btnAnimateText.textContent = "Animar barrido (dy dx)";
+    }
+
+    btnAnimateScan.addEventListener("click", () => {
+      if (isAnimatingScan) {
+        stopScanAnimation();
+        return;
+      }
+      isAnimatingScan = true;
+      btnAnimateText.textContent = "Pausar barrido";
+      let direction = 1;
+
+      function step() {
+        if (!isAnimatingScan) return;
+        scanRatio += 0.008 * direction;
+        if (scanRatio >= 1) {
+          scanRatio = 1;
+          direction = -1;
+        } else if (scanRatio <= 0) {
+          scanRatio = 0;
+          direction = 1;
+        }
+        scanSliderEl.value = Math.round(scanRatio * 100);
+        drawCartesianPlane();
+        animationFrameId = requestAnimationFrame(step);
+      }
+      animationFrameId = requestAnimationFrame(step);
+    });
+
+    // Coordenadas del cursor al mover el ratón sobre el plano cartesiano
+    canvas.addEventListener("mousemove", (e) => {
+      const prob = getCurrentProblem();
+      const rect = canvas.getBoundingClientRect();
+      const size = rect.width;
+      const padLeft = 36;
+      const padRight = 22;
+      const padTop = 22;
+      const padBottom = 34;
+      const plotW = size - padLeft - padRight;
+      const plotH = size - padTop - padBottom;
+
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const { xMin, xMax, yMin, yMax } = prob.viewBox;
+      const mathX = xMin + ((mouseX - padLeft) / plotW) * (xMax - xMin);
+      const mathY = yMin + ((padTop + plotH - mouseY) / plotH) * (yMax - yMin);
+
+      cursorCoordsEl.innerHTML = `<span>x: ${mathX.toFixed(1)}, y: ${mathY.toFixed(1)}</span>`;
+    });
+
+    toggleCoordsEl.addEventListener("change", drawCartesianPlane);
+    document.getElementById("btn-verify").addEventListener("click", verifyAnswer);
+    document.getElementById("btn-hint").addEventListener("click", showHint);
+    document.getElementById("btn-solution").addEventListener("click", showSolution);
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentPos > 0) {
+        saveCurrentInputsToState();
+        currentPos--;
+        loadCurrentProblem();
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentPos < PROBLEMS_DATA.length - 1) {
+        saveCurrentInputsToState();
+        currentPos++;
+        loadCurrentProblem();
+      }
+    });
+
+    // Barajar ejercicios (Fisher-Yates)
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      saveCurrentInputsToState();
+      for (let i = orderIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orderIndices[i], orderIndices[j]] = [orderIndices[j], orderIndices[i]];
+      }
+      currentPos = 0;
+      loadCurrentProblem();
+    });
+
+    // Modal personalizado para reiniciar todo
+    const customModal = document.getElementById("custom-modal");
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      customModal.classList.remove("hidden");
+    });
+    document.getElementById("modal-cancel").addEventListener("click", () => {
+      customModal.classList.add("hidden");
+    });
+    document.getElementById("modal-confirm").addEventListener("click", () => {
+      PROBLEMS_DATA.forEach((p) => {
+        userProgress[p.id] = {
+          status: "pending",
+          answers: { a: "", b: "", g1: "", g2: "" }
+        };
+      });
+      orderIndices = PROBLEMS_DATA.map((_, idx) => idx);
+      currentPos = 0;
+      customModal.classList.add("hidden");
+      loadCurrentProblem();
+    });
+
+    // Redibujar canvas al cambiar tamaño de pantalla
+    window.addEventListener("resize", drawCartesianPlane);
+
+    // Inicialización al cargar la página
+    window.onload = function () {
+      loadCurrentProblem();
+    };
+  </script>
+</body>
+</html>
