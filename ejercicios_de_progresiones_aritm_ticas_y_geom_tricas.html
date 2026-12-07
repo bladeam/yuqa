@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios de PA y PG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 font-['Inter',sans-serif] leading-relaxed antialiased">
+
+    <!-- Encabezado principal -->
+    <header class="bg-white border-b border-slate-200 py-8 px-4 sm:px-6 lg:px-8 shadow-sm">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                Ejercicios de Progresiones Aritméticas y Geométricas
+            </h1>
+            <p class="mt-2 text-slate-600 text-sm sm:text-base">
+                Practica con 20 ejercicios sencillos. Haz clic en cada ejercicio para ver su desarrollo paso a paso.
+            </p>
+            
+            <!-- Botones de control global -->
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button onclick="toggleAll(true)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                    Mostrar todas las soluciones
+                </button>
+                <button onclick="toggleAll(false)" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                    Ocultar todas las soluciones
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-12">
+
+        <!-- Sección 1: Progresión Aritmética -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-indigo-500 pb-3 mb-6 gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-indigo-950">
+                    1. Progresión Aritmética (PA)
+                </h2>
+                <span class="text-xs sm:text-sm font-mono bg-indigo-50 text-indigo-800 px-3 py-1 rounded-md border border-indigo-200 self-start sm:self-auto">
+                    aₙ = a₁ + (n - 1) · d
+                </span>
+            </div>
+
+            <div class="space-y-4">
+                <!-- PA 1 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">1.</span> Halla el término número 10 (a₁₀) de la progresión: 2, 5, 8, 11, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 2, d = 5 - 2 = 3, n = 10</p>
+                            <p><strong>Fórmula:</strong> a₁₀ = a₁ + (10 - 1) · d</p>
+                            <p><strong>Desarrollo:</strong> a₁₀ = 2 + 9 · 3 = 2 + 27 = 29</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 29</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 2 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">2.</span> Calcula el término 15 (a₁₅) de una PA donde el primer término es 4 y la diferencia es 6.
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 4, d = 6, n = 15</p>
+                            <p><strong>Desarrollo:</strong> a₁₅ = 4 + (15 - 1) · 6 = 4 + 14 · 6 = 4 + 84 = 88</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 88</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 3 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">3.</span> Encuentra la diferencia (d) de la siguiente progresión aritmética: 20, 16, 12, 8, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Fórmula:</strong> d = a₂ - a₁</p>
+                            <p><strong>Desarrollo:</strong> d = 16 - 20 = -4</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: -4</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 4 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">4.</span> Halla el primer término (a₁) de una PA si el quinto término (a₅) es 19 y la diferencia (d) es 4.
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₅ = 19, d = 4, n = 5</p>
+                            <p><strong>Desarrollo:</strong> 19 = a₁ + (5 - 1) · 4 &rarr; 19 = a₁ + 16 &rarr; a₁ = 19 - 16</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 3</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 5 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">5.</span> Calcula la suma de los primeros 10 términos (S₁₀) de la progresión: 1, 3, 5, 7, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Paso 1 (Hallar a₁₀):</strong> a₁₀ = 1 + (10 - 1) · 2 = 1 + 18 = 19</p>
+                            <p><strong>Paso 2 (Suma Sₙ = (a₁ + aₙ) · n / 2):</strong> S₁₀ = (1 + 19) · 10 / 2 = 20 · 5 = 100</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 100</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 6 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">6.</span> ¿Qué posición (n) ocupa el número 35 en la progresión 5, 10, 15, 20, ...?
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 5, d = 5, aₙ = 35</p>
+                            <p><strong>Desarrollo:</strong> 35 = 5 + (n - 1) · 5 &rarr; 30 = (n - 1) · 5 &rarr; 6 = n - 1 &rarr; n = 7</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: Posición 7 (es el séptimo término)</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 7 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">7.</span> Halla el término octavo (a₈) de la progresión: -10, -7, -4, -1, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = -10, d = -7 - (-10) = 3, n = 8</p>
+                            <p><strong>Desarrollo:</strong> a₈ = -10 + (8 - 1) · 3 = -10 + 21 = 11</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 11</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 8 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">8.</span> Calcula la suma de los primeros 6 términos (S₆) de la PA: 4, 8, 12, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Paso 1 (Hallar a₆):</strong> a₆ = 4 + (6 - 1) · 4 = 4 + 20 = 24</p>
+                            <p><strong>Paso 2 (Suma):</strong> S₆ = (4 + 24) · 6 / 2 = 28 · 3 = 84</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 84</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 9 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">9.</span> Si el tercer término de una PA es 11 y el cuarto término es 16, ¿cuál es el primer término (a₁)?
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Paso 1 (Diferencia):</strong> d = a₄ - a₃ = 16 - 11 = 5</p>
+                            <p><strong>Paso 2 (Retroceder a a₁):</strong> a₂ = 11 - 5 = 6 &rarr; a₁ = 6 - 5 = 1</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: 1</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PA 10 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-indigo-600 font-bold mr-1">10.</span> Un estudiante ahorra $5 la primera semana, $8 la segunda, $11 la tercera, y así sucesivamente. ¿Cuánto ahorrará en la semana 12?
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-indigo-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 5, d = 3, n = 12</p>
+                            <p><strong>Desarrollo:</strong> a₁₂ = 5 + (12 - 1) · 3 = 5 + 33 = 38</p>
+                            <p class="text-indigo-700 font-semibold pt-1">Respuesta: $38</p>
+                        </div>
+                    </details>
+                </article>
+            </div>
+        </section>
+
+        <!-- Sección 2: Progresión Geométrica -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-emerald-500 pb-3 mb-6 gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">
+                    2. Progresión Geométrica (PG)
+                </h2>
+                <span class="text-xs sm:text-sm font-mono bg-emerald-50 text-emerald-800 px-3 py-1 rounded-md border border-emerald-200 self-start sm:self-auto">
+                    aₙ = a₁ · rⁿ⁻¹
+                </span>
+            </div>
+
+            <div class="space-y-4">
+                <!-- PG 1 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">1.</span> Halla el sexto término (a₆) de la progresión geométrica: 2, 4, 8, 16, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 2, r = 4 / 2 = 2, n = 6</p>
+                            <p><strong>Fórmula:</strong> a₆ = a₁ · r⁶⁻¹</p>
+                            <p><strong>Desarrollo:</strong> a₆ = 2 · 2⁵ = 2 · 32 = 64</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 64</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 2 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">2.</span> Calcula el quinto término (a₅) de una PG cuyo primer término es 3 y su razón (r) es 3.
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 3, r = 3, n = 5</p>
+                            <p><strong>Desarrollo:</strong> a₅ = 3 · 3⁵⁻¹ = 3 · 3⁴ = 3 · 81 = 243</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 243</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 3 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">3.</span> Encuentra la razón (r) de la siguiente progresión geométrica: 81, 27, 9, 3, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Fórmula:</strong> r = a₂ / a₁</p>
+                            <p><strong>Desarrollo:</strong> r = 27 / 81 = 1 / 3</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 1/3</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 4 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">4.</span> Halla el cuarto término (a₄) de la progresión: 5, 10, 20, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 5, r = 10 / 5 = 2, n = 4</p>
+                            <p><strong>Desarrollo:</strong> a₄ = 5 · 2³ = 5 · 8 = 40</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 40</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 5 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">5.</span> Calcula la suma de los primeros 4 términos (S₄) de la PG: 1, 3, 9, 27, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 1, r = 3, n = 4</p>
+                            <p><strong>Fórmula:</strong> Sₙ = a₁ · (rⁿ - 1) / (r - 1)</p>
+                            <p><strong>Desarrollo:</strong> S₄ = 1 · (3⁴ - 1) / (3 - 1) = (81 - 1) / 2 = 80 / 2 = 40</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 40</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 6 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">6.</span> Halla el primer término (a₁) de una PG si el cuarto término (a₄) es 24 y la razón (r) es 2.
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₄ = 24, r = 2, n = 4</p>
+                            <p><strong>Desarrollo:</strong> 24 = a₁ · 2³ &rarr; 24 = a₁ · 8 &rarr; a₁ = 24 / 8</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 3</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 7 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">7.</span> Encuentra el quinto término (a₅) de la progresión: 64, 32, 16, 8, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 64, r = 32 / 64 = 1/2, n = 5</p>
+                            <p><strong>Desarrollo:</strong> a₅ = 64 · (1/2)⁴ = 64 · (1/16) = 64 / 16 = 4</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 4</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 8 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">8.</span> Calcula la suma de los primeros 5 términos (S₅) de la PG: 2, 4, 8, 16, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 2, r = 2, n = 5</p>
+                            <p><strong>Desarrollo:</strong> S₅ = 2 · (2⁵ - 1) / (2 - 1) = 2 · (32 - 1) / 1 = 2 · 31 = 62</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 62</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 9 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">9.</span> Halla el cuarto término (a₄) de una progresión con razón negativa: 2, -6, 18, ...
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> a₁ = 2, r = -6 / 2 = -3, n = 4</p>
+                            <p><strong>Desarrollo:</strong> a₄ = 2 · (-3)³ = 2 · (-27) = -54</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: -54</p>
+                        </div>
+                    </details>
+                </article>
+
+                <!-- PG 10 -->
+                <article class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-medium text-slate-900">
+                        <span class="text-emerald-600 font-bold mr-1">10.</span> Una bacteria se duplica cada hora. Si inicialmente hay 3 bacterias, ¿cuántas habrá al cabo de 5 horas (es decir, en el término 6)?
+                    </p>
+                    <details class="mt-3 group">
+                        <summary class="inline-flex items-center text-sm font-medium text-emerald-600 hover:text-emerald-800 cursor-pointer select-none py-1 px-2 rounded hover:bg-emerald-50 transition-colors">
+                            <span>Ver solución</span>
+                        </summary>
+                        <div class="mt-3 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700 space-y-1">
+                            <p><strong>Datos:</strong> Hora 0 (a₁) = 3, r = 2, Hora 5 corresponde a n = 6</p>
+                            <p><strong>Desarrollo:</strong> a₆ = 3 · 2⁶⁻¹ = 3 · 2⁵ = 3 · 32 = 96</p>
+                            <p class="text-emerald-700 font-semibold pt-1">Respuesta: 96 bacterias</p>
+                        </div>
+                    </details>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="max-w-4xl mx-auto py-6 px-4 text-center text-sm text-slate-500 border-t border-slate-200 mt-8">
+        <p>Material de práctica educativa — Progresiones Aritméticas y Geométricas.</p>
+    </footer>
+
+    <!-- Script sencillo para abrir/cerrar todas las respuestas -->
+    <script>
+        function toggleAll(openState) {
+            const allDetails = document.querySelectorAll('details');
+            allDetails.forEach(detail => {
+                detail.open = openState;
+            });
+        }
+    </script>
+</body>
+</html>
