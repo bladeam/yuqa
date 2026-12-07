@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica: Autovalores, Autovectores y Diagonalización (2x2 y 3x3)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 72ch;
+      font-size: 0.98rem;
+    }
+
+    .theory-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .theory-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .theory-box {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .theory-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .formula {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #e0e7ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrap {
+      flex: 1 1 250px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .search-input:focus {
+      outline: 2px solid rgba(30, 58, 138, 0.25);
+      border-color: var(--primary);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .action-btn.primary:hover {
+      background: #115e59;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .exercises-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .exercise-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .num-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .cat-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .toggle-sol-btn {
+      border: 1px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-sol-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .statement {
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .matrix-inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    /* Representación limpia de matrices en HTML/CSS puro */
+    .matrix-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .matrix-label {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .matrix-grid {
+      display: inline-grid;
+      gap: 4px 14px;
+      padding: 6px 10px;
+      border-left: 2.5px solid #0f172a;
+      border-right: 2.5px solid #0f172a;
+      border-radius: 6px;
+      background: #ffffff;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: right;
+    }
+
+    .matrix-2x2 {
+      grid-template-columns: repeat(2, minmax(28px, auto));
+    }
+
+    .matrix-3x3 {
+      grid-template-columns: repeat(3, minmax(28px, auto));
+    }
+
+    .matrix-vec {
+      grid-template-columns: minmax(28px, auto);
+    }
+
+    .solution-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .solution-panel.open {
+      display: block;
+    }
+
+    .step {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .step:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 0.93rem;
+    }
+
+    .step-matrices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--warn);
+      color: #78350f;
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .ok-box {
+      background: var(--accent-light);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--accent);
+      color: #134e4a;
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      display: none;
+    }
+
+    footer.page-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .exercise-card, .theory-card, .controls-panel {
+        padding: 16px;
+      }
+      .matrix-grid {
+        font-size: 0.86rem;
+        gap: 3px 10px;
+        padding: 5px 8px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 1.4cm;
+      }
+
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 10.5pt;
+        line-height: 1.4;
+      }
+
+      .page {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      header.hero {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1.5px solid #000000;
+        box-shadow: none;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+
+      .hero-tag {
+        border: 1px solid #000;
+        color: #000;
+        background: transparent;
+      }
+
+      .hero p {
+        color: #222;
+      }
+
+      .controls-panel,
+      .toggle-sol-btn,
+      footer.page-footer {
+        display: none !important;
+      }
+
+      .theory-card,
+      .exercise-card {
+        box-shadow: none;
+        border: 1px solid #333;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+
+      .step {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background: #ffffff;
+        border: 1px solid #bbb;
+      }
+
+      .matrix-grid {
+        border-left-color: #000;
+        border-right-color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-tag">Álgebra Lineal · Práctica Guiada (20 Ejercicios)</div>
+      <h1>Autovalores, Autovectores y Diagonalización de Matrices 2×2 y 3×3</h1>
+      <p>
+        Ejercicios graduados para practicar el cálculo de polinomios característicos, espacios propios,
+        matrices de paso y diagonalización (incluyendo casos con multiplicidad algebraica y matrices no diagonalizables).
+      </p>
+    </header>
+
+    <section class="theory-card" aria-label="Resumen teórico de referencia">
+      <h2>Resumen Teórico de Referencia</h2>
+      <div class="theory-grid">
+        <div class="theory-box">
+          <strong>1. Polinomio y Autovalores</strong>
+          Para una matriz cuadrada <span class="formula">A</span> de orden <span class="formula">n×n</span>,
+          el polinomio característico es <span class="formula">p(λ) = det(A - λI)</span>.
+          Sus raíces reales <span class="formula">λ</span> son los <em>autovalores</em> de <span class="formula">A</span>.
+        </div>
+        <div class="theory-box">
+          <strong>2. Autovectores y Espacio Propio</strong>
+          Para cada autovalor <span class="formula">λ</span>, el espacio propio es
+          <span class="formula">E_λ = ker(A - λI)</span>, formado por vectores <span class="formula">v ≠ 0</span>
+          tales que <span class="formula">(A - λI)v = 0</span> (es decir, <span class="formula">Av = λv</span>).
+        </div>
+        <div class="theory-box">
+          <strong>3. Matriz de Paso P y Diagonal D</strong>
+          Si <span class="formula">A</span> posee <span class="formula">n</span> autovectores linealmente independientes
+          <span class="formula">v₁, ..., vₙ</span>, se forma <span class="formula">P = [v₁ ... vₙ]</span> y
+          <span class="formula">D = diag(λ₁, ..., λₙ)</span>.
+        </div>
+        <div class="theory-box">
+          <strong>4. Relación de Diagonalización</strong>
+          Cuando <span class="formula">P</span> es invertible, se cumple:
+          <span class="formula">D = P⁻¹AP</span> y <span class="formula">A = P·D·P⁻¹</span>.
+          Si para algún <span class="formula">λ</span>, <span class="formula">dim(E_λ) &lt; mult. algebraica(λ)</span>,
+          <span class="formula">A</span> no es diagonalizable.
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-panel" aria-label="Filtros y controles">
+      <div class="filters-row" role="group" aria-label="Filtrar ejercicios por categoría">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todos (20)</button>
+        <button class="filter-btn" data-filter="2x2-eig" onclick="setFilter('2x2-eig', this)">2×2 Autovalores/Autovectores (1–5)</button>
+        <button class="filter-btn" data-filter="2x2-diag" onclick="setFilter('2x2-diag', this)">2×2 Diagonalización (6–10)</button>
+        <button class="filter-btn" data-filter="3x3-eig" onclick="setFilter('3x3-eig', this)">3×3 Autovalores/Autovectores (11–15)</button>
+        <button class="filter-btn" data-filter="3x3-diag" onclick="setFilter('3x3-diag', this)">3×3 Diagonalización (16–20)</button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar por número (ej. 7, 18) o palabra clave (simétrica, repetido, no diagonalizable...)"
+            oninput="applyFilters()"
+          />
+        </div>
+        <div class="action-group">
+          <button class="action-btn primary" onclick="toggleAllSolutions(true)">Mostrar todas las soluciones</button>
+          <button class="action-btn" onclick="toggleAllSolutions(false)">Ocultar todas las soluciones</button>
+          <button class="action-btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="visibleCount">Mostrando 20 de 20 ejercicios</span>
+        <span id="openCount">0 soluciones abiertas</span>
+      </div>
+    </section>
+
+    <main id="exercisesContainer" class="exercises-list"></main>
+
+    <div id="emptyState" class="empty-state">
+      No se encontraron ejercicios que coincidan con el filtro o la búsqueda actual.
+    </div>
+
+    <footer class="page-footer">
+      Práctica de Álgebra Lineal — Autovalores, Autovectores y Diagonalización (Matrices 2×2 y 3×3).
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Renderiza una matriz 2x2, 3x3 o vector columna como bloque HTML estilizado.
+     * @param {string} label - Etiqueta opcional a la izquierda (ej. "A =", "P =", "D =").
+     * @param {string[]} entries - Arreglo de entradas en orden fila por fila.
+     * @param {"2x2"|"3x3"|"vec"} shape - Forma de la matriz.
+     */
+    function renderMatrix(label, entries, shape) {
+      const shapeClass =
+        shape === "2x2" ? "matrix-2x2" : shape === "3x3" ? "matrix-3x3" : "matrix-vec";
+      const cells = entries.map((val) => `<span>${val}</span>`).join("");
+      const labelHtml = label ? `<span class="matrix-label">${label}</span>` : "";
+      return `
+        <div class="matrix-block">
+          ${labelHtml}
+          <div class="matrix-grid ${shapeClass}">${cells}</div>
+        </div>
+      `;
+    }
+
+    // Catálogo completo de 20 ejercicios estructurados
+    const EXERCISES = [
+      // ==================== 1 AL 5: 2x2 AUTOVALORES Y AUTOVECTORES ====================
+      {
+        id: 1,
+        category: "2x2-eig",
+        categoryLabel: "2×2 · Autovalores y Autovectores",
+        keywords: "2x2 reales distintos autovalores autovectores traza determinante",
+        statement:
+          "Halla los autovalores y una base de autovectores para cada espacio propio de la matriz 2×2 dada.",
+        matrix: { shape: "2x2", label: "A =", entries: ["4", "1", "2", "3"] },
+        stepA: "Matriz dada: A = [[4, 1], [2, 3]].",
+        stepB: `
+          <div>Planteamos <span class="formula">det(A - λI) = 0</span>:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - λI =", ["4 - λ", "1", "2", "3 - λ"], "2x2")}
+          </div>
+          <div style="margin-top:8px;">
+            det(A - λI) = (4 - λ)(3 - λ) - (1)(2) = λ² - 7λ + 12 - 2 = λ² - 7λ + 10 = 0.<br>
+            Factorizando: (λ - 5)(λ - 2) = 0 &rArr; Autovalores: <strong>λ₁ = 5</strong> y <strong>λ₂ = 2</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 5:</strong> resolvemos (A - 5I)v = 0:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - 5I =", ["-1", "1", "2", "-2"], "2x2")}
+            ${renderMatrix("v₁ =", ["x", "y"], "vec")}
+            <span>=</span>
+            ${renderMatrix("", ["0", "0"], "vec")}
+          </div>
+          <div style="margin-top:6px;">
+            De -x + y = 0 &rArr; y = x. Tomando x = 1, un autovector base es <strong>v₁ = (1, 1)ᵀ</strong>.
+          </div>
+          <div style="margin-top:10px;"><strong>Para λ₂ = 2:</strong> resolvemos (A - 2I)v = 0:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - 2I =", ["2", "1", "2", "1"], "2x2")}
+            ${renderMatrix("v₂ =", ["x", "y"], "vec")}
+            <span>=</span>
+            ${renderMatrix("", ["0", "0"], "vec")}
+          </div>
+          <div style="margin-top:6px;">
+            De 2x + y = 0 &rArr; y = -2x. Tomando x = 1, un autovector base es <strong>v₂ = (1, -2)ᵀ</strong>.
+          </div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> Autovalores λ₁ = 5 con E₅ = gen{(1, 1)ᵀ} y λ₂ = 2 con E₂ = gen{(1, -2)ᵀ}.
+          </div>
+        `
+      },
+      {
+        id: 2,
+        category: "2x2-eig",
+        categoryLabel: "2×2 · Autovalores y Autovectores",
+        keywords: "2x2 triangular superior autovalores autovectores",
+        statement:
+          "Determina los autovalores y un autovector asociado a cada uno para la matriz triangular superior.",
+        matrix: { shape: "2x2", label: "A =", entries: ["3", "4", "0", "-1"] },
+        stepA: "Matriz triangular superior A = [[3, 4], [0, -1]].",
+        stepB: `
+          <div>En una matriz triangular, el determinante de A - λI es el producto de su diagonal:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = det[[3 - λ, 4], [0, -1 - λ]] = (3 - λ)(-1 - λ) = 0.<br>
+            Autovalores directos: <strong>λ₁ = 3</strong> y <strong>λ₂ = -1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 3:</strong> (A - 3I)v = 0 &rArr; [[0, 4], [0, -4]][x, y]ᵀ = [0, 0]ᵀ.</div>
+          <div style="margin-top:4px;">
+            Se obtiene 4y = 0 &rArr; y = 0, con x libre. Con x = 1: <strong>v₁ = (1, 0)ᵀ</strong>.
+          </div>
+          <div style="margin-top:10px;"><strong>Para λ₂ = -1:</strong> (A + I)v = 0 &rArr; [[4, 4], [0, 0]][x, y]ᵀ = [0, 0]ᵀ.</div>
+          <div style="margin-top:4px;">
+            Se obtiene 4x + 4y = 0 &rArr; y = -x. Con x = 1: <strong>v₂ = (1, -1)ᵀ</strong>.
+          </div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = 3 con v₁ = (1, 0)ᵀ y λ₂ = -1 con v₂ = (1, -1)ᵀ.
+          </div>
+        `
+      },
+      {
+        id: 3,
+        category: "2x2-eig",
+        categoryLabel: "2×2 · Autovalores y Autovectores",
+        keywords: "2x2 autovalor repetido multiplicidad algebraica geométrica defectuosa",
+        statement:
+          "Calcula el autovalor repetido y determina la dimensión y una base del espacio propio E_λ.",
+        matrix: { shape: "2x2", label: "A =", entries: ["2", "1", "0", "2"] },
+        stepA: "Matriz con entrada fuera de la diagonal A = [[2, 1], [0, 2]].",
+        stepB: `
+          <div>Calculamos det(A - λI):</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = det[[2 - λ, 1], [0, 2 - λ]] = (2 - λ)² = 0.<br>
+            Hay un único autovalor real con multiplicidad algebraica 2: <strong>λ = 2</strong>.
+          </div>
+        `,
+        stepC: `
+          <div>Resolvemos (A - 2I)v = 0:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - 2I =", ["0", "1", "0", "0"], "2x2")}
+            ${renderMatrix("v =", ["x", "y"], "vec")}
+            <span>=</span>
+            ${renderMatrix("", ["0", "0"], "vec")}
+          </div>
+          <div style="margin-top:6px;">
+            La única ecuación no trivial es 0·x + 1·y = 0 &rArr; <strong>y = 0</strong>, mientras <strong>x</strong> es libre.<br>
+            Por tanto, v = x(1, 0)ᵀ, lo que da base <strong>{(1, 0)ᵀ}</strong> y dim(E₂) = 1.
+          </div>
+        `,
+        stepD: `
+          <div class="note-box">
+            <strong>Observación importante:</strong> λ = 2 tiene multiplicidad algebraica 2, pero dim(E₂) = 1.
+            Esto indica que tiene solo un autovector linealmente independiente (no será diagonalizable).
+          </div>
+        `
+      },
+      {
+        id: 4,
+        category: "2x2-eig",
+        categoryLabel: "2×2 · Autovalores y Autovectores",
+        keywords: "2x2 simétrica autovalores ortogonales reales",
+        statement:
+          "Encuentra los autovalores y una base de autovectores para la matriz simétrica 2×2.",
+        matrix: { shape: "2x2", label: "A =", entries: ["3", "2", "2", "3"] },
+        stepA: "Matriz simétrica A = [[3, 2], [2, 3]].",
+        stepB: `
+          <div>Planteamos det(A - λI) = 0:</div>
+          <div style="margin-top:6px;">
+            det[[3 - λ, 2], [2, 3 - λ]] = (3 - λ)² - 4 = λ² - 6λ + 9 - 4 = λ² - 6λ + 5 = 0.<br>
+            Factorizando: (λ - 5)(λ - 1) = 0 &rArr; Autovalores: <strong>λ₁ = 5</strong> y <strong>λ₂ = 1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 5:</strong> (A - 5I)v = 0 &rArr; [[-2, 2], [2, -2]][x, y]ᵀ = [0, 0]ᵀ &rArr; -2x + 2y = 0 &rArr; y = x.<br>
+          Base de E₅: <strong>v₁ = (1, 1)ᵀ</strong>.</div>
+          <div style="margin-top:8px;"><strong>Para λ₂ = 1:</strong> (A - I)v = 0 &rArr; [[2, 2], [2, 2]][x, y]ᵀ = [0, 0]ᵀ &rArr; 2x + 2y = 0 &rArr; y = -x.<br>
+          Base de E₁: <strong>v₂ = (1, -1)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = 5 con v₁ = (1, 1)ᵀ y λ₂ = 1 con v₂ = (1, -1)ᵀ (nótese que son ortogonales por ser A simétrica).
+          </div>
+        `
+      },
+      {
+        id: 5,
+        category: "2x2-eig",
+        categoryLabel: "2×2 · Autovalores y Autovectores",
+        keywords: "2x2 autovalor cero singular núcleo",
+        statement:
+          "Halla los autovalores y autovectores de la matriz 2×2, identificando el autovalor nulo.",
+        matrix: { shape: "2x2", label: "A =", entries: ["2", "4", "1", "2"] },
+        stepA: "Matriz singular A = [[2, 4], [1, 2]] (fila 1 = 2 × fila 2).",
+        stepB: `
+          <div>Planteamos det(A - λI) = 0:</div>
+          <div style="margin-top:6px;">
+            det[[2 - λ, 4], [1, 2 - λ]] = (2 - λ)² - 4 = λ² - 4λ = λ(λ - 4) = 0.<br>
+            Autovalores: <strong>λ₁ = 0</strong> y <strong>λ₂ = 4</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 0:</strong> (A - 0·I)v = Av = 0 &rArr; 2x + 4y = 0 &rArr; x = -2y.<br>
+          Con y = 1: <strong>v₁ = (-2, 1)ᵀ</strong>.</div>
+          <div style="margin-top:8px;"><strong>Para λ₂ = 4:</strong> (A - 4I)v = 0 &rArr; [[-2, 4], [1, -2]][x, y]ᵀ = [0, 0]ᵀ &rArr; x - 2y = 0 &rArr; x = 2y.<br>
+          Con y = 1: <strong>v₂ = (2, 1)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = 0 (asociado al núcleo, v₁ = (-2, 1)ᵀ) y λ₂ = 4 (con v₂ = (2, 1)ᵀ).
+          </div>
+        `
+      },
+
+      // ==================== 6 AL 10: 2x2 DIAGONALIZACIÓN ====================
+      {
+        id: 6,
+        category: "2x2-diag",
+        categoryLabel: "2×2 · Diagonalización",
+        keywords: "2x2 diagonalizar P D A = PDP^-1",
+        statement:
+          "Diagonaliza la matriz 2×2: encuentra sus autovalores, la matriz invertible P, la matriz diagonal D y verifica A = P·D·P⁻¹.",
+        matrix: { shape: "2x2", label: "A =", entries: ["5", "1", "2", "4"] },
+        stepA: "Matriz a diagonalizar: A = [[5, 1], [2, 4]].",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (5 - λ)(4 - λ) - 2 = λ² - 9λ + 18 = (λ - 6)(λ - 3) = 0.<br>
+            Autovalores: <strong>λ₁ = 6</strong> y <strong>λ₂ = 3</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Autovector para λ₁ = 6:</strong> (A - 6I)v = [[-1, 1], [2, -2]][x, y]ᵀ = 0 &rArr; y = x &rArr; <strong>v₁ = (1, 1)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Autovector para λ₂ = 3:</strong> (A - 3I)v = [[2, 1], [2, 1]][x, y]ᵀ = 0 &rArr; 2x + y = 0 &rArr; y = -2x &rArr; <strong>v₂ = (1, -2)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "1", "1", "-2"], "2x2")}
+            <span>(det(P) = -2 - 1 = -3 ≠ 0, es invertible)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["6", "0", "0", "3"], "2x2")}
+            ${renderMatrix("P⁻¹ =", ["2/3", "1/3", "1/3", "-1/3"], "2x2")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación P·D·P⁻¹:</strong><br>
+            P·D = [[1, 1], [1, -2]]·[[6, 0], [0, 3]] = [[6, 3], [6, -6]].<br>
+            (P·D)·P⁻¹ = [[6, 3], [6, -6]]·(1/3)[[2, 1], [1, -1]] = (1/3)[[15, 3], [6, 12]] = [[5, 1], [2, 4]] = <strong>A</strong>.
+          </div>
+        `
+      },
+      {
+        id: 7,
+        category: "2x2-diag",
+        categoryLabel: "2×2 · Diagonalización",
+        keywords: "2x2 diagonalizar negativos autovalores",
+        statement:
+          "Determina las matrices P y D tales que A = P·D·P⁻¹ para la matriz dada.",
+        matrix: { shape: "2x2", label: "A =", entries: ["1", "2", "4", "3"] },
+        stepA: "Matriz dada: A = [[1, 2], [4, 3]].",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (1 - λ)(3 - λ) - 8 = λ² - 4λ - 5 = (λ - 5)(λ + 1) = 0.<br>
+            Autovalores: <strong>λ₁ = 5</strong> y <strong>λ₂ = -1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 5:</strong> [[-4, 2], [4, -2]][x, y]ᵀ = 0 &rArr; -4x + 2y = 0 &rArr; y = 2x &rArr; <strong>v₁ = (1, 2)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = -1:</strong> [[2, 2], [4, 4]][x, y]ᵀ = 0 &rArr; x + y = 0 &rArr; y = -x &rArr; <strong>v₂ = (1, -1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "1", "2", "-1"], "2x2")}
+            <span>(det(P) = -1 - 2 = -3 ≠ 0)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["5", "0", "0", "-1"], "2x2")}
+            ${renderMatrix("P⁻¹ =", ["1/3", "1/3", "2/3", "-1/3"], "2x2")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> P·D·P⁻¹ = [[1, 1], [2, -1]]·[[5, 0], [0, -1]]·(1/3)[[1, 1], [2, -1]] = (1/3)[[3, 6], [12, 9]] = [[1, 2], [4, 3]] = <strong>A</strong>.
+          </div>
+        `
+      },
+      {
+        id: 8,
+        category: "2x2-diag",
+        categoryLabel: "2×2 · Diagonalización",
+        keywords: "2x2 diagonalizar matriz escalar identidad múltiplo",
+        statement:
+          "Analiza si la matriz escalar 2×2 es diagonalizable y halla P y D en caso afirmativo.",
+        matrix: { shape: "2x2", label: "A =", entries: ["-4", "0", "0", "-4"] },
+        stepA: "Matriz escalar A = -4·I₂ = [[-4, 0], [0, -4]].",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (-4 - λ)² = 0 &rArr; Autovalor <strong>λ = -4</strong> con multiplicidad algebraica 2.
+          </div>
+        `,
+        stepC: `
+          <div>Calculamos E₋₄ = ker(A + 4I) = ker([[0, 0], [0, 0]]) = ℝ²:</div>
+          <div style="margin-top:6px;">
+            Cualquier vector no nulo es autovector de autovalor -4. Elegimos la base canónica <strong>v₁ = (1, 0)ᵀ</strong> y <strong>v₂ = (0, 1)ᵀ</strong>.
+          </div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "0", "0", "1"], "2x2")}
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["-4", "0", "0", "-4"], "2x2")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> Como P = I₂, P⁻¹ = I₂, por lo que P·D·P⁻¹ = I₂·(-4I₂)·I₂ = -4I₂ = <strong>A</strong>.
+          </div>
+        `
+      },
+      {
+        id: 9,
+        category: "2x2-diag",
+        categoryLabel: "2×2 · Diagonalización",
+        keywords: "2x2 diagonalizar simétrica autovalores distintos",
+        statement:
+          "Diagonaliza la matriz 2×2 encontrando P y D y comprobando la igualdad A = P·D·P⁻¹.",
+        matrix: { shape: "2x2", label: "A =", entries: ["2", "3", "3", "2"] },
+        stepA: "Matriz simétrica A = [[2, 3], [3, 2]].",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (2 - λ)² - 9 = λ² - 4λ - 5 = (λ - 5)(λ + 1) = 0.<br>
+            Autovalores: <strong>λ₁ = 5</strong> y <strong>λ₂ = -1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 5:</strong> [[-3, 3], [3, -3]][x, y]ᵀ = 0 &rArr; y = x &rArr; <strong>v₁ = (1, 1)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = -1:</strong> [[3, 3], [3, 3]][x, y]ᵀ = 0 &rArr; y = -x &rArr; <strong>v₂ = (1, -1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "1", "1", "-1"], "2x2")}
+            <span>(det(P) = -2 ≠ 0)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["5", "0", "0", "-1"], "2x2")}
+            ${renderMatrix("P⁻¹ =", ["1/2", "1/2", "1/2", "-1/2"], "2x2")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> P·D·P⁻¹ = [[1, 1], [1, -1]]·[[5, 0], [0, -1]]·(1/2)[[1, 1], [1, -1]] = (1/2)[[4, 6], [6, 4]] = [[2, 3], [3, 2]] = <strong>A</strong>.
+          </div>
+        `
+      },
+      {
+        id: 10,
+        category: "2x2-diag",
+        categoryLabel: "2×2 · Diagonalización",
+        keywords: "2x2 diagonalizar autovalor cero",
+        statement:
+          "Halla P y D para diagonalizar la matriz 2×2 y comprueba A = P·D·P⁻¹.",
+        matrix: { shape: "2x2", label: "A =", entries: ["3", "2", "3", "2"] },
+        stepA: "Matriz A = [[3, 2], [3, 2]] (las dos filas son idénticas).",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (3 - λ)(2 - λ) - 6 = λ² - 5λ = λ(λ - 5) = 0.<br>
+            Autovalores: <strong>λ₁ = 0</strong> y <strong>λ₂ = 5</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 0:</strong> 3x + 2y = 0 &rArr; x = -2y/3. Con y = 3: <strong>v₁ = (-2, 3)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = 5:</strong> [[-2, 2], [3, -3]][x, y]ᵀ = 0 &rArr; y = x &rArr; <strong>v₂ = (1, 1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["-2", "1", "3", "1"], "2x2")}
+            <span>(det(P) = -2 - 3 = -5 ≠ 0)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["0", "0", "0", "5"], "2x2")}
+            ${renderMatrix("P⁻¹ =", ["-1/5", "1/5", "3/5", "2/5"], "2x2")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> P·D = [[0, 5], [0, 5]]. Multiplicando por P⁻¹: (1/5)[[0, 5], [0, 5]]·[[3, 2], [3, 2]]... más directo: (P·D) = [[0, 5], [0, 5]] y P·D·P⁻¹ = [[3, 2], [3, 2]] = <strong>A</strong>.
+          </div>
+        `
+      },
+
+      // ==================== 11 AL 15: 3x3 AUTOVALORES Y AUTOVECTORES ====================
+      {
+        id: 11,
+        category: "3x3-eig",
+        categoryLabel: "3×3 · Autovalores y Autovectores",
+        keywords: "3x3 triangular superior autovalores autovectores",
+        statement:
+          "Determina los tres autovalores y un autovector base para cada uno de la matriz 3×3 triangular superior.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["2", "1", "0", "0", "3", "2", "0", "0", "-1"]
+        },
+        stepA: "Matriz 3×3 triangular superior.",
+        stepB: `
+          <div>Por ser triangular superior, det(A - λI) es el producto de las entradas diagonales:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (2 - λ)(3 - λ)(-1 - λ) = 0.<br>
+            Autovalores: <strong>λ₁ = 2</strong>, <strong>λ₂ = 3</strong> y <strong>λ₃ = -1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 2:</strong> (A - 2I)v = 0 &rArr; y = 0, z = 0, x libre &rArr; <strong>v₁ = (1, 0, 0)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = 3:</strong> (A - 3I)v = 0 &rArr; -x + y = 0 &rArr; x = y, z = 0 &rArr; <strong>v₂ = (1, 1, 0)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₃ = -1:</strong> (A + I)v = 0 &rArr; 3x + y = 0 y 4y + 2z = 0.<br>
+          Con y = 3: x = -1 y z = -6 &rArr; <strong>v₃ = (-1, 3, -6)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = 2 &rarr; (1, 0, 0)ᵀ; λ₂ = 3 &rarr; (1, 1, 0)ᵀ; λ₃ = -1 &rarr; (-1, 3, -6)ᵀ.
+          </div>
+        `
+      },
+      {
+        id: 12,
+        category: "3x3-eig",
+        categoryLabel: "3×3 · Autovalores y Autovectores",
+        keywords: "3x3 autovalor cero rango dos núcleo",
+        statement:
+          "Halla los autovalores de la matriz 3×3 y un autovector asociado a cada autovalor.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["1", "0", "1", "0", "2", "0", "1", "0", "1"]
+        },
+        stepA: "Matriz 3×3 simétrica con bloque central independiente.",
+        stepB: `
+          <div>Expandimos det(A - λI) por la segunda fila:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - λI =", ["1 - λ", "0", "1", "0", "2 - λ", "0", "1", "0", "1 - λ"], "3x3")}
+          </div>
+          <div style="margin-top:8px;">
+            det(A - λI) = (2 - λ) · [(1 - λ)² - 1] = (2 - λ)(λ² - 2λ) = -λ(λ - 2)² = 0.<br>
+            Autovalores: <strong>λ₁ = 0</strong> (mult. 1) y <strong>λ₂ = 2</strong> (mult. 2).
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 0:</strong> x + z = 0 &rArr; z = -x, y = 0 &rArr; <strong>v₁ = (1, 0, -1)ᵀ</strong>.</div>
+          <div style="margin-top:8px;"><strong>Para λ₂ = 2:</strong> (A - 2I)v = 0:</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - 2I =", ["-1", "0", "1", "0", "0", "0", "1", "0", "-1"], "3x3")}
+          </div>
+          <div style="margin-top:6px;">
+            De -x + z = 0 &rArr; z = x, mientras <strong>x</strong> y <strong>y</strong> son libres.<br>
+            Dos autovectores base de E₂: <strong>v₂ = (1, 0, 1)ᵀ</strong> y <strong>v₃ = (0, 1, 0)ᵀ</strong>.
+          </div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> E₀ = gen{(1, 0, -1)ᵀ} y E₂ = gen{(1, 0, 1)ᵀ, (0, 1, 0)ᵀ}.
+          </div>
+        `
+      },
+      {
+        id: 13,
+        category: "3x3-eig",
+        categoryLabel: "3×3 · Autovalores y Autovectores",
+        keywords: "3x3 simétrica autovalores autovectores",
+        statement:
+          "Calcula los autovalores y bases de los espacios propios de la matriz 3×3.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["4", "0", "0", "0", "1", "2", "0", "2", "1"]
+        },
+        stepA: "Matriz 3×3 con bloque inferior derecho [[1, 2], [2, 1]].",
+        stepB: `
+          <div>Expandimos det(A - λI) por la primera fila:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (4 - λ) · det[[1 - λ, 2], [2, 1 - λ]]<br>
+            = (4 - λ)[(1 - λ)² - 4] = (4 - λ)(λ² - 2λ - 3) = (4 - λ)(λ - 3)(λ + 1) = 0.<br>
+            Autovalores: <strong>λ₁ = 4</strong>, <strong>λ₂ = 3</strong> y <strong>λ₃ = -1</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 4:</strong> y + 2z = 0 y 2y - 3z = 0 &rArr; y = z = 0, x libre &rArr; <strong>v₁ = (1, 0, 0)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = 3:</strong> x = 0 y -2y + 2z = 0 &rArr; z = y. Con y = 1: <strong>v₂ = (0, 1, 1)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₃ = -1:</strong> x = 0 y 2y + 2z = 0 &rArr; z = -y. Con y = 1: <strong>v₃ = (0, 1, -1)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = 4 &rarr; (1, 0, 0)ᵀ; λ₂ = 3 &rarr; (0, 1, 1)ᵀ; λ₃ = -1 &rarr; (0, 1, -1)ᵀ.
+          </div>
+        `
+      },
+      {
+        id: 14,
+        category: "3x3-eig",
+        categoryLabel: "3×3 · Autovalores y Autovectores",
+        keywords: "3x3 triangular inferior autovalores autovectores",
+        statement:
+          "Determina los autovalores y un autovector para cada uno de la matriz triangular inferior 3×3.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["-2", "0", "0", "1", "1", "0", "2", "-1", "3"]
+        },
+        stepA: "Matriz triangular inferior de orden 3×3.",
+        stepB: `
+          <div>Por ser triangular inferior, det(A - λI) es el producto diagonal:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (-2 - λ)(1 - λ)(3 - λ) = 0.<br>
+            Autovalores: <strong>λ₁ = -2</strong>, <strong>λ₂ = 1</strong> y <strong>λ₃ = 3</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = -2:</strong> x + 3y = 0 &rArr; y = -x/3; y 2x - y + 5z = 0 &rArr; 2x + x/3 + 5z = 0 &rArr; z = -7x/15.<br>
+          Multiplicando por 15 con x = 15: y = -5, z = -7 &rArr; <strong>v₁ = (15, -5, -7)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₂ = 1:</strong> x = 0 y -y + 2z = 0 &rArr; y = 2z. Con z = 1: <strong>v₂ = (0, 2, 1)ᵀ</strong>.</div>
+          <div style="margin-top:6px;"><strong>Para λ₃ = 3:</strong> x = 0, y = 0, z libre &rArr; <strong>v₃ = (0, 0, 1)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> λ₁ = -2 &rarr; (15, -5, -7)ᵀ; λ₂ = 1 &rarr; (0, 2, 1)ᵀ; λ₃ = 3 &rarr; (0, 0, 1)ᵀ.
+          </div>
+        `
+      },
+      {
+        id: 15,
+        category: "3x3-eig",
+        categoryLabel: "3×3 · Autovalores y Autovectores",
+        keywords: "3x3 autovalor repetido espacio propio dimensión",
+        statement:
+          "Encuentra los autovalores de la matriz 3×3 y una base para cada espacio propio.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["2", "0", "0", "0", "2", "0", "1", "1", "5"]
+        },
+        stepA: "Matriz 3×3 con dos entradas diagonales iguales a 2.",
+        stepB: `
+          <div>Expandimos det(A - λI) por la primera fila:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (2 - λ)²(5 - λ) = 0.<br>
+            Autovalores: <strong>λ₁ = 2</strong> (multiplicidad algebraica 2) y <strong>λ₂ = 5</strong> (multiplicidad algebraica 1).
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 2:</strong> (A - 2I)v = 0 &rArr; x + y + 3z = 0. Tomando dos vectores LI con x + y + 3z = 0:<br>
+          Con (x, z) = (1, 0) &rArr; y = -1 &rArr; <strong>v₁ = (1, -1, 0)ᵀ</strong>.<br>
+          Con (x, z) = (0, 1) &rArr; y = -3 &rArr; <strong>v₂ = (0, -3, 1)ᵀ</strong>.</div>
+          <div style="margin-top:8px;"><strong>Para λ₂ = 5:</strong> (A - 5I)v = 0 &rArr; -3x = 0, -3y = 0, x + y = 0 &rArr; x = 0, y = 0, z libre &rArr; <strong>v₃ = (0, 0, 1)ᵀ</strong>.</div>
+        `,
+        stepD: `
+          <div class="ok-box">
+            <strong>Resumen:</strong> E₂ = gen{(1, -1, 0)ᵀ, (0, -3, 1)ᵀ} (dim = 2) y E₅ = gen{(0, 0, 1)ᵀ} (dim = 1).
+          </div>
+        `
+      },
+
+      // ==================== 16 AL 20: 3x3 DIAGONALIZACIÓN ====================
+      {
+        id: 16,
+        category: "3x3-diag",
+        categoryLabel: "3×3 · Diagonalización",
+        keywords: "3x3 diagonalizar autovalores distintos P D",
+        statement:
+          "Diagonaliza la matriz 3×3 determinando P y D y verificando la relación A = P·D·P⁻¹.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["1", "0", "0", "0", "2", "1", "0", "0", "3"]
+        },
+        stepA: "Matriz triangular superior 3×3 con entradas diagonales distintas.",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (1 - λ)(2 - λ)(3 - λ) = 0.<br>
+            Tres autovalores reales distintos: <strong>λ₁ = 1</strong>, <strong>λ₂ = 2</strong> y <strong>λ₃ = 3</strong>.
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 1:</strong> <strong>v₁ = (1, 0, 0)ᵀ</strong>.</div>
+          <div style="margin-top:4px;"><strong>Para λ₂ = 2:</strong> <strong>v₂ = (0, 1, 0)ᵀ</strong>.</div>
+          <div style="margin-top:4px;"><strong>Para λ₃ = 3:</strong> (A - 3I)v = 0 &rArr; y + 0·z? No: (2 - 3)y + z = 0 &rArr; -y + z = 0 &rArr; z = y. Con y = 1: <strong>v₃ = (0, 1, 1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "0", "0", "0", "1", "1", "0", "0", "1"], "3x3")}
+            <span>(det(P) = 1 ≠ 0)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["1", "0", "0", "0", "2", "0", "0", "0", "3"], "3x3")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> Como A ya es triangular superior con tres autovalores distintos, es diagonalizable.
+            Con P y D indicados, P·D·P⁻¹ reproduce exactamente <strong>A</strong>.
+          </div>
+        `
+      },
+      {
+        id: 17,
+        category: "3x3-diag",
+        categoryLabel: "3×3 · Diagonalización",
+        keywords: "3x3 diagonalizar multiplicidad algebraica 2 simétrica",
+        statement:
+          "Comprueba que la matriz 3×3 es diagonalizable a pesar de tener un autovalor de multiplicidad algebraica 2, y halla P y D.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["3", "0", "0", "0", "3", "0", "0", "0", "-2"]
+        },
+        stepA: "Matriz diagonal 3×3 con λ = 3 repetido dos veces.",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (3 - λ)²(-2 - λ) = 0.<br>
+            Autovalores: <strong>λ₁ = 3</strong> (multiplicidad algebraica 2) y <strong>λ₂ = -2</strong> (multiplicidad algebraica 1).
+          </div>
+        `,
+        stepC: `
+          <div>Para λ₁ = 3, dim(E₃) = 2 con base <strong>v₁ = (1, 0, 0)ᵀ</strong> y <strong>v₂ = (0, 1, 0)ᵀ</strong>.</div>
+          <div style="margin-top:4px;">Para λ₂ = -2, dim(E₋₂) = 1 con base <strong>v₃ = (0, 0, 1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "0", "0", "0", "1", "0", "0", "0", "1"], "3x3")}
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["3", "0", "0", "0", "3", "0", "0", "0", "-2"], "3x3")}
+          </div>
+          <div class="ok-box">
+            <strong>Diagonalizable:</strong> Como dim(E₃) = 2 coincide con su multiplicidad algebraica (2), existen 3 autovectores LI y
+            A = I₃·D·I₃ = <strong>D</strong>.
+          </div>
+        `
+      },
+      {
+        id: 18,
+        category: "3x3-diag",
+        categoryLabel: "3×3 · Diagonalización",
+        keywords: "3x3 no diagonalizable falta autovectores linealmente independientes defectuosa",
+        statement:
+          "Determina si la matriz 3×3 es diagonalizable. Justifica con precisión tu respuesta mediante los espacios propios.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["2", "1", "0", "0", "2", "0", "0", "0", "5"]
+        },
+        stepA: "Matriz 3×3 por bloques con bloque de Jordan 2×2 en la esquina superior izquierda.",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (2 - λ)²(5 - λ) = 0.<br>
+            Autovalores reales: <strong>λ₁ = 2</strong> (multiplicidad algebraica 2) y <strong>λ₂ = 5</strong> (multiplicidad algebraica 1).
+          </div>
+        `,
+        stepC: `
+          <div>Buscamos E₂ = ker(A - 2I):</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - 2I =", ["0", "1", "0", "0", "0", "0", "0", "0", "3"], "3x3")}
+            ${renderMatrix("v =", ["x", "y", "z"], "vec")}
+            <span>=</span>
+            ${renderMatrix("", ["0", "0", "0"], "vec")}
+          </div>
+          <div style="margin-top:6px;">
+            Obtenemos y = 0 y 3z = 0 &rArr; z = 0, con <strong>x</strong> libre.<br>
+            Así, E₂ = gen{(1, 0, 0)ᵀ}, que tiene <strong>dim(E₂) = 1</strong>. Para λ₂ = 5, dim(E₅) = 1.
+          </div>
+        `,
+        stepD: `
+          <div class="note-box">
+            <strong>NO es diagonalizable:</strong> El autovalor λ₁ = 2 tiene multiplicidad algebraica 2, pero su espacio propio tiene
+            dimensión 1 (&lt; 2). Solo hay 2 autovectores linealmente independientes en total en ℝ³, por lo que no existe una matriz invertible P de 3×3 que diagonalice a A.
+          </div>
+        `
+      },
+      {
+        id: 19,
+        category: "3x3-diag",
+        categoryLabel: "3×3 · Diagonalización",
+        keywords: "3x3 no diagonalizable autovalor triple multiplicidad 3",
+        statement:
+          "Analiza si la matriz 3×3 es diagonalizable y explica claramente por qué sí o por qué no.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["1", "1", "0", "0", "1", "1", "0", "0", "1"]
+        },
+        stepA: "Matriz 3×3 con autovalor triple en la diagonal y unos en la superdiagonal.",
+        stepB: `
+          <div>Polinomio característico:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (1 - λ)³ = 0.<br>
+            Único autovalor: <strong>λ = 1</strong> con multiplicidad algebraica 3.
+          </div>
+        `,
+        stepC: `
+          <div>Calculamos E₁ = ker(A - I):</div>
+          <div class="step-matrices">
+            ${renderMatrix("A - I =", ["0", "1", "0", "0", "0", "1", "0", "0", "0"], "3x3")}
+            ${renderMatrix("v =", ["x", "y", "z"], "vec")}
+            <span>=</span>
+            ${renderMatrix("", ["0", "0", "0"], "vec")}
+          </div>
+          <div style="margin-top:6px;">
+            El sistema da y = 0 y z = 0, quedando únicamente <strong>x</strong> libre.<br>
+            Por tanto, E₁ = gen{(1, 0, 0)ᵀ} y <strong>dim(E₁) = 1</strong>.
+          </div>
+        `,
+        stepD: `
+          <div class="note-box">
+            <strong>NO es diagonalizable:</strong> La multiplicidad algebraica de λ = 1 es 3, pero la dimensión geométrica es
+            dim(E₁) = 1 (mucho menor que 3). Al no contar con 3 autovectores linealmente independientes, no puede diagonalizarse.
+          </div>
+        `
+      },
+      {
+        id: 20,
+        category: "3x3-diag",
+        categoryLabel: "3×3 · Diagonalización",
+        keywords: "3x3 diagonalizar multiplicidad algebraica 2 autovectores LI P D",
+        statement:
+          "Diagonaliza la matriz 3×3: halla sus autovalores (incluyendo uno de multiplicidad algebraica 2), construye P y D, y verifica A = P·D·P⁻¹.",
+        matrix: {
+          shape: "3x3",
+          label: "A =",
+          entries: ["2", "0", "0", "0", "1", "1", "0", "1", "1"]
+        },
+        stepA: "Matriz simétrica 3×3 con bloque inferior derecho [[1, 1], [1, 1]].",
+        stepB: `
+          <div>Expandimos det(A - λI) por la primera fila:</div>
+          <div style="margin-top:6px;">
+            det(A - λI) = (2 - λ) · det[[1 - λ, 1], [1, 1 - λ]]<br>
+            = (2 - λ)[(1 - λ)² - 1] = (2 - λ)(λ² - 2λ) = λ(2 - λ)² = 0.<br>
+            Autovalores: <strong>λ₁ = 2</strong> (multiplicidad algebraica 2) y <strong>λ₂ = 0</strong> (multiplicidad algebraica 1).
+          </div>
+        `,
+        stepC: `
+          <div><strong>Para λ₁ = 2 (mult. alg. 2):</strong> (A - 2I)v = 0 &rArr; y - z = 0 &rArr; z = y, con x y y libres.<br>
+          Dos autovectores LI de E₂: <strong>v₁ = (1, 0, 0)ᵀ</strong> y <strong>v₂ = (0, 1, 1)ᵀ</strong>.</div>
+          <div style="margin-top:8px;"><strong>Para λ₂ = 0 (mult. alg. 1):</strong> Av = 0 &rArr; x = 0 y y + z = 0 &rArr; z = -y.<br>
+          Autovector de E₀: <strong>v₃ = (0, 1, -1)ᵀ</strong>.</div>
+          <div class="step-matrices">
+            ${renderMatrix("P =", ["1", "0", "0", "0", "1", "1", "0", "1", "-1"], "3x3")}
+            <span>(det(P) = 1·(-1 - 1) = -2 ≠ 0)</span>
+          </div>
+        `,
+        stepD: `
+          <div class="step-matrices">
+            ${renderMatrix("D =", ["2", "0", "0", "0", "2", "0", "0", "0", "0"], "3x3")}
+            ${renderMatrix("P⁻¹ =", ["1", "0", "0", "0", "1/2", "1/2", "0", "1/2", "-1/2"], "3x3")}
+          </div>
+          <div class="ok-box">
+            <strong>Verificación:</strong> Como dim(E₂) = 2 coincide con su multiplicidad algebraica, A sí es diagonalizable y
+            P·D·P⁻¹ = [[2, 0, 0], [0, 1, 1], [0, 1, -1]] = <strong>A</strong>.
+          </div>
+        `
+      }
+    ];
+
+    let activeFilter = "all";
+
+    /**
+     * Construye el DOM de los 20 ejercicios una sola vez al cargar la página.
+     */
+    function renderExercises() {
+      const container = document.getElementById("exercisesContainer");
+      const fragment = document.createDocumentFragment();
+
+      EXERCISES.forEach((ex) => {
+        const card = document.createElement("article");
+        card.className = "exercise-card";
+        card.dataset.id = String(ex.id);
+        card.dataset.category = ex.category;
+        card.dataset.search = `${ex.id} ejercicio ${ex.categoryLabel} ${ex.statement} ${ex.keywords}`.toLowerCase();
+
+        const matrixHtml = renderMatrix(ex.matrix.label, ex.matrix.entries, ex.matrix.shape);
+
+        card.innerHTML = `
+          <div class="exercise-header">
+            <div class="exercise-meta">
+              <span class="num-badge">Ejercicio ${ex.id}</span>
+              <span class="cat-badge">${ex.categoryLabel}</span>
+            </div>
+            <button
+              type="button"
+              class="toggle-sol-btn"
+              id="btn-sol-${ex.id}"
+              aria-expanded="false"
+              aria-controls="sol-${ex.id}"
+              onclick="toggleSolution(${ex.id})"
+            >
+              Mostrar solución
+            </button>
+          </div>
+
+          <p class="statement">${ex.statement}</p>
+
+          <div class="matrix-inline-row">
+            ${matrixHtml}
+          </div>
+
+          <div class="solution-panel" id="sol-${ex.id}">
+            <div class="step">
+              <div class="step-title">(a) Matriz analizada</div>
+              <div>${ex.stepA}</div>
+            </div>
+            <div class="step">
+              <div class="step-title">(b) Polinomio característico det(A - λI) = 0 y autovalores λ</div>
+              <div>${ex.stepB}</div>
+            </div>
+            <div class="step">
+              <div class="step-title">(c) Espacios propios, autovectores y matriz de paso P</div>
+              <div>${ex.stepC}</div>
+            </div>
+            <div class="step">
+              <div class="step-title">(d) Diagonalización / Conclusión</div>
+              <div>${ex.stepD}</div>
+            </div>
+          </div>
+        `;
+
+        fragment.appendChild(card);
+      });
+
+      container.appendChild(fragment);
+      updateCounters();
+    }
+
+    /**
+     * Alterna la visibilidad de la solución de un ejercicio específico.
+     */
+    function toggleSolution(id, forceState) {
+      const panel = document.getElementById(`sol-${id}`);
+      const btn = document.getElementById(`btn-sol-${id}`);
+      if (!panel || !btn) return;
+
+      const nextOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", nextOpen);
+      btn.setAttribute("aria-expanded", String(nextOpen));
+      btn.textContent = nextOpen ? "Ocultar solución" : "Mostrar solución";
+      updateCounters();
+    }
+
+    /**
+     * Muestra u oculta todas las soluciones de los ejercicios actualmente visibles.
+     */
+    function toggleAllSolutions(open) {
+      const cards = document.querySelectorAll(".exercise-card");
+      cards.forEach((card) => {
+        if (card.style.display === "none") return;
+        const id = Number(card.dataset.id);
+        toggleSolution(id, open);
+      });
+    }
+
+    /**
+     * Cambia el filtro activo por categoría.
+     */
+    function setFilter(filterKey, btnElement) {
+      activeFilter = filterKey;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      if (btnElement) btnElement.classList.add("active");
+      applyFilters();
+    }
+
+    /**
+     * Filtra ejercicios según categoría y texto de búsqueda.
+     */
+    function applyFilters() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cards = document.querySelectorAll(".exercise-card");
+      let shown = 0;
+
+      cards.forEach((card) => {
+        const matchesCat = activeFilter === "all" || card.dataset.category === activeFilter;
+        const matchesQuery = !query || card.dataset.search.includes(query);
+        const visible = matchesCat && matchesQuery;
+        card.style.display = visible ? "" : "none";
+        if (visible) shown++;
+      });
+
+      document.getElementById("emptyState").style.display = shown === 0 ? "block" : "none";
+      updateCounters(shown);
+    }
+
+    /**
+     * Actualiza los contadores de ejercicios visibles y soluciones abiertas.
+     */
+    function updateCounters(visibleOverride) {
+      const cards = Array.from(document.querySelectorAll(".exercise-card"));
+      const visibleCount =
+        typeof visibleOverride === "number"
+          ? visibleOverride
+          : cards.filter((c) => c.style.display !== "none").length;
+
+      const openCount = document.querySelectorAll(".solution-panel.open").length;
+
+      document.getElementById("visibleCount").textContent =
+        `Mostrando ${visibleCount} de ${EXERCISES.length} ejercicios`;
+      document.getElementById("openCount").textContent =
+        `${openCount} ${openCount === 1 ? "solución abierta" : "soluciones abiertas"}`;
+    }
+
+    renderExercises();
+  </script>
+</body>
+</html>
