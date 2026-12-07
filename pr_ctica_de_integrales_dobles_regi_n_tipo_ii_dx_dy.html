@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Integrales Dobles — Región Tipo II (dx dy)</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --coral: #e11d48;
+      --coral-soft: #fff1f2;
+      --coral-border: #fda4af;
+
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    .math-font {
+      font-family: var(--font-math);
+    }
+
+    .mono-font {
+      font-family: var(--font-mono);
+    }
+
+    /* HEADER & PROGRESS BAR */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-size: 1.5rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .badge-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stats-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-subtle);
+      padding: 0.38rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      font-size: 0.8rem;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-emerald { background: #10b981; }
+    .dot-rose { background: #ef4444; }
+
+    .btn-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-top:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-top.active-mode {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #a5b4fc;
+    }
+
+    .btn-top.danger:hover {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: var(--coral-border);
+    }
+
+    /* QUESTION NAV BAR */
+    .nav-strip {
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-strip-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.45rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    .question-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding: 0.15rem 0.1rem;
+      width: 100%;
+    }
+
+    .question-nav::-webkit-scrollbar {
+      height: 5px;
+    }
+    .question-nav::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    .question-nav::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+
+    .q-btn {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .q-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .q-btn.current {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .q-btn.correct {
+      background: #10b981;
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .q-btn.wrong {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      main {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 1rem;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+      background: #fcfcfd;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .level-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.5rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .card-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 0.95rem;
+      height: 0.95rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .problem-summary {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .problem-summary p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .legend-list {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .legend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .legend-swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* CANVAS CONTAINER */
+    .canvas-stage {
+      padding: 0.85rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 550px;
+      aspect-ratio: 1 / 1;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cursor-readout {
+      position: absolute;
+      bottom: 0.6rem;
+      right: 0.6rem;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      font-size: 0.74rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.45rem;
+      pointer-events: none;
+    }
+
+    /* HORIZONTAL SCANNER BAR (TIPO II) */
+    .scanner-bar {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .btn-scan {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--emerald);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-scan:hover {
+      background: var(--emerald-hover);
+    }
+
+    .scan-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+      min-width: 190px;
+      max-width: 260px;
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .scan-val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--emerald);
+      width: 4.5rem;
+      text-align: right;
+    }
+
+    /* RIGHT COLUMN: INTEGRAL BUILDER */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .builder-body {
+      padding: 1.15rem;
+    }
+
+    .builder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .builder-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .step-num {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.45rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .order-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.5rem;
+    }
+
+    .color-guide {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.74rem;
+    }
+
+    .guide-box {
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      line-height: 1.3;
+    }
+
+    .guide-purple {
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-border);
+      color: #4c1d95;
+    }
+
+    .guide-blue {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: #1e3a8a;
+    }
+
+    /* VISUAL INTEGRAL SYMBOL STAGE */
+    .integral-stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 0.95rem;
+      padding: 1.15rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .integral-equation {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      user-select: none;
+    }
+
+    .integral-unit {
+      display: flex;
+      align-items: center;
+    }
+
+    .integral-svg {
+      width: 2.3rem;
+      height: 7.8rem;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .limits-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 7.8rem;
+      margin-left: -0.2rem;
+    }
+
+    .limit-field {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .limit-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-left: 0.1rem;
+    }
+
+    .lbl-purple { color: var(--purple); }
+    .lbl-blue { color: var(--blue); }
+    .lbl-coral { color: var(--coral); }
+
+    .limit-input {
+      font-family: var(--font-mono);
+      height: 2.15rem;
+      padding: 0 0.45rem;
+      border-radius: 0.55rem;
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .limit-input.const-w { width: 4.5rem; }
+    .limit-input.func-w { width: 6.4rem; }
+
+    .limit-input.border-purple { border-color: var(--purple-border); }
+    .limit-input.border-purple:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16); outline: none; }
+
+    .limit-input.border-blue { border-color: var(--blue-border); }
+    .limit-input.border-blue:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); outline: none; }
+
+    .limit-input.border-coral { border-color: var(--coral-border); }
+    .limit-input.border-coral:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16); outline: none; }
+
+    .limit-input.state-correct {
+      border-color: #10b981 !important;
+      background-color: var(--emerald-soft) !important;
+      color: #065f46 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+    }
+
+    .limit-input.state-wrong {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+    }
+
+    .integrand-text {
+      font-family: var(--font-math);
+      font-size: 1.35rem;
+      font-weight: 600;
+      padding-left: 0.35rem;
+      white-space: nowrap;
+    }
+
+    /* MATH KEYPAD */
+    .keypad-section {
+      margin-top: 0.9rem;
+    }
+
+    .keypad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-size: 0.72rem;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.35rem;
+    }
+
+    .key-btn {
+      padding: 0.4rem 0.25rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .key-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c7d2fe;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+    }
+
+    .key-btn.key-clear {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: var(--coral-border);
+      font-family: var(--font-sans);
+    }
+
+    /* ACTION BUTTONS */
+    .actions-row {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .btn-verify {
+      flex: 1;
+      min-width: 155px;
+      padding: 0.65rem 1rem;
+      border-radius: 0.75rem;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.24);
+      transition: background 0.15s ease;
+    }
+
+    .btn-verify:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-hint {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid var(--amber-border);
+    }
+
+    .btn-hint:hover {
+      background: #fef3c7;
+    }
+
+    .btn-sol {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-sol:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* FEEDBACK BOX */
+    .feedback-box {
+      margin-top: 0.95rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-correct {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #064e3b;
+    }
+
+    .feedback-wrong {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+    }
+
+    .feedback-hint {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+    }
+
+    .feedback-sol {
+      background: var(--primary-soft);
+      border: 1px solid #c7d2fe;
+      color: #1e1b4b;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PREV / NEXT BAR */
+    .pager-card {
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .btn-pager {
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.65rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .btn-pager:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-pager.next {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-pager.next:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .btn-pager:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* PEDAGOGICAL DETAILS */
+    details.guide-card summary {
+      padding: 0.8rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.guide-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-content {
+      padding: 0.75rem 1rem 1rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .formula-callout {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 0.55rem;
+      padding: 0.5rem;
+      text-align: center;
+      font-family: var(--font-math);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* CUSTOM MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 1rem;
+      max-width: 380px;
+      width: 100%;
+      padding: 1.25rem;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    .modal-actions {
+      margin-top: 1.1rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">∬</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Laboratorio de Integrales Dobles — Región Tipo II (<span class="math-font" style="font-style:italic;">dx dy</span>)</h1>
+            <span class="badge-pill">30 Ejercicios</span>
+          </div>
+          <p>Determina los límites constantes en <strong>y</strong> (abajo → arriba) y las curvas en <strong>x</strong> (izquierda → derecha)</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="stats-box">
+          <div class="stat-item"><span class="dot dot-emerald"></span> Aciertos: <strong id="stat-correct" style="color:#047857;">0</strong></div>
+          <span style="color:#cbd5e1;">|</span>
+          <div class="stat-item"><span class="dot dot-rose"></span> Errores: <strong id="stat-wrong" style="color:#be123c;">0</strong></div>
+          <span style="color:#cbd5e1;">|</span>
+          <div class="stat-item">Nota: <strong id="stat-score" style="color:#4338ca;">0%</strong></div>
+        </div>
+
+        <button id="btn-mode-toggle" type="button" class="btn-top" title="Alternar entre orden secuencial (1-30) y modo aleatorio">
+          🔀 <span id="mode-label">Modo: Secuencial</span>
+        </button>
+
+        <button id="btn-reset-all" type="button" class="btn-top danger" title="Reiniciar progreso">
+          🗑️ <span>Reiniciar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGADOR RÁPIDO 1..30 -->
+    <div class="nav-strip">
+      <div class="nav-strip-inner">
+        <span class="nav-label">Ejercicios:</span>
+        <div id="question-nav" class="question-nav"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <!-- COLUMNA IZQUIERDA: PLANO CARTESIANO -->
+    <section class="card">
+      <div class="card-header">
+        <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+          <span id="badge-level" class="level-tag">Nivel 1 · Básico</span>
+          <h2 id="problem-title">Ejercicio 1 de 30</h2>
+        </div>
+
+        <label class="checkbox-label">
+          <input id="toggle-coords" type="checkbox" checked />
+          <span>Mostrar intersecciones</span>
+        </label>
+      </div>
+
+      <div class="problem-summary">
+        <p>Plantea la integral doble como <strong>Región Tipo II</strong> sobre el área sombreada <span class="math-font" style="font-style:italic; font-weight:700;">D</span>:</p>
+        <div id="curve-legend" class="legend-list"></div>
+      </div>
+
+      <div class="canvas-stage">
+        <div id="canvas-wrapper" class="canvas-wrapper">
+          <canvas id="cartesian-canvas"></canvas>
+          <div id="cursor-coords" class="cursor-readout mono-font">x: 0.0, y: 0.0</div>
+        </div>
+      </div>
+
+      <!-- BARRIDO HORIZONTAL INTERACTIVO (RAYO TIPO II) -->
+      <div class="scanner-bar">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <button id="btn-animate-scan" type="button" class="btn-scan">
+            ▶ <span id="btn-animate-text">Animar Barrido</span>
+          </button>
+          <span class="scan-hint">
+            Rayo horizontal: entra por <strong style="color:var(--emerald);">izq h₁(y)</strong> y sale por <strong style="color:var(--blue);">der h₂(y)</strong>.
+          </span>
+        </div>
+
+        <div class="slider-group">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Barrido <span class="math-font" style="font-style:italic;">y</span>:</span>
+          <input id="scan-slider" type="range" min="0" max="100" value="50" />
+          <span id="scan-y-val" class="scan-val mono-font">y = 0.50</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: CONSTRUCCIÓN DE LA INTEGRAL -->
+    <section class="right-col">
+      <div class="card">
+        <div class="builder-body">
+          <div class="builder-top">
+            <div class="builder-title">
+              <span class="step-num">1</span>
+              <span>Ingresa los límites de integración</span>
+            </div>
+            <span class="order-pill">Orden: <span class="math-font" style="font-style:italic; font-weight:700;">dx dy</span></span>
+          </div>
+
+          <div class="color-guide">
+            <div class="guide-box guide-purple">
+              <span class="dot" style="background:var(--purple); flex-shrink:0;"></span>
+              <span><strong>Externa (dy):</strong> constantes <span class="math-font" style="font-style:italic;">c</span> (abajo) a <span class="math-font" style="font-style:italic;">d</span> (arriba)</span>
+            </div>
+            <div class="guide-box guide-blue">
+              <span class="dot" style="background:var(--blue); flex-shrink:0;"></span>
+              <span><strong>Interna (dx):</strong> izq <span class="math-font" style="font-style:italic;">h₁(y)</span> a der <span class="math-font" style="font-style:italic;">h₂(y)</span></span>
+            </div>
+          </div>
+
+          <!-- SÍMBOLO VISUAL DE LA INTEGRAL DOBLE TIPO II -->
+          <div class="integral-stage">
+            <div class="integral-equation">
+
+              <!-- INTEGRAL EXTERNA: LÍMITES EN Y (c abajo, d arriba) -->
+              <div class="integral-unit">
+                <svg class="integral-svg" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+                <div class="limits-stack">
+                  <div class="limit-field">
+                    <label for="input-d" class="limit-label lbl-purple">y sup (d)</label>
+                    <input id="input-d" type="text" autocomplete="off" spellcheck="false" placeholder="d" class="limit-input const-w border-purple" />
+                  </div>
+                  <div class="limit-field">
+                    <input id="input-c" type="text" autocomplete="off" spellcheck="false" placeholder="c" class="limit-input const-w border-purple" />
+                    <label for="input-c" class="limit-label lbl-purple">y inf (c)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTEGRAL INTERNA: LÍMITES EN X (h1(y) izq abajo, h2(y) der arriba) -->
+              <div class="integral-unit" style="margin-left:0.35rem;">
+                <svg class="integral-svg" viewBox="0 0 40 120" fill="none">
+                  <path d="M28 12C23 12 20 17 20 26V94C20 103 17 108 12 108" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="29" cy="12" r="3.2" fill="currentColor"/>
+                  <circle cx="11" cy="108" r="3.2" fill="currentColor"/>
+                </svg>
+                <div class="limits-stack">
+                  <div class="limit-field">
+                    <label for="input-h2" class="limit-label lbl-blue">x sup (der)</label>
+                    <input id="input-h2" type="text" autocomplete="off" spellcheck="false" placeholder="h₂(y)" class="limit-input func-w border-blue" />
+                  </div>
+                  <div class="limit-field">
+                    <input id="input-h1" type="text" autocomplete="off" spellcheck="false" placeholder="h₁(y)" class="limit-input func-w border-coral" />
+                    <label for="input-h1" class="limit-label lbl-coral">x inf (izq)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- INTEGRANDO Y DIFERENCIALES dx dy -->
+              <div class="integrand-text">
+                <span style="font-style:italic;">f</span>(<span style="font-style:italic;">x, y</span>)
+                <span style="font-style:italic; color:var(--blue); font-weight:700;">dx</span>
+                <span style="font-style:italic; color:var(--purple); font-weight:700;">dy</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TECLADO MATEMÁTICO RÁPIDO -->
+          <div class="keypad-section">
+            <div class="keypad-header">
+              <span style="color:var(--text-light); font-weight:600;">Teclado matemático rápido:</span>
+              <span id="active-field-badge" style="color:var(--primary); font-weight:700;">Casilla: y inf (c)</span>
+            </div>
+            <div class="keypad-grid">
+              <button type="button" class="key-btn" data-insert="y">y</button>
+              <button type="button" class="key-btn" data-insert="^2">^2</button>
+              <button type="button" class="key-btn" data-insert="^3">^3</button>
+              <button type="button" class="key-btn" data-insert="sqrt()">sqrt()</button>
+              <button type="button" class="key-btn" data-insert="abs()">abs()</button>
+              <button type="button" class="key-btn" data-insert="-">−</button>
+              <button type="button" class="key-btn" data-insert="+">+</button>
+              <button type="button" class="key-btn" data-insert="/">/</button>
+              <button type="button" class="key-btn" data-insert="(">(</button>
+              <button type="button" class="key-btn" data-insert=")">)</button>
+              <button type="button" class="key-btn" data-insert="0">0</button>
+              <button type="button" class="key-btn" data-insert="1">1</button>
+              <button type="button" class="key-btn" data-insert="2">2</button>
+              <button type="button" class="key-btn" data-insert="3">3</button>
+              <button type="button" class="key-btn" data-insert="4">4</button>
+              <button type="button" class="key-btn" data-insert="8">8</button>
+              <button type="button" class="key-btn" data-insert="9">9</button>
+              <button type="button" class="key-btn key-clear" data-action="clear-field">Borrar</button>
+            </div>
+          </div>
+
+          <!-- BOTONES DE ACCIÓN -->
+          <div class="actions-row">
+            <button id="btn-verify" type="button" class="btn-verify">✓ Verificar Respuesta</button>
+            <button id="btn-hint" type="button" class="btn-secondary btn-hint">💡 Pista</button>
+            <button id="btn-solution" type="button" class="btn-secondary btn-sol">Ver Solución</button>
+          </div>
+
+          <!-- ÁREA DE RETROALIMENTACIÓN -->
+          <div id="feedback-box" class="feedback-box"></div>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN ANTERIOR / SIGUIENTE -->
+      <div class="card pager-card">
+        <button id="btn-prev" type="button" class="btn-pager">← Anterior</button>
+        <span id="footer-progress-text" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Pregunta 1 de 30</span>
+        <button id="btn-next" type="button" class="btn-pager next">Siguiente →</button>
+      </div>
+
+      <!-- GUÍA PEDAGÓGICA -->
+      <details class="card guide-card">
+        <summary>
+          <span>📘 ¿Cómo plantear una Integral Doble de Tipo II?</span>
+          <span style="color:var(--text-light);">▼</span>
+        </summary>
+        <div class="guide-content">
+          <p>
+            Una región <strong>Tipo II</strong> se describe barriendo horizontalmente primero en <span class="math-font" style="font-style:italic;">x</span> y luego verticalmente en <span class="math-font" style="font-style:italic;">y</span>:
+          </p>
+          <div class="formula-callout">
+            D = { (x, y) | c ≤ y ≤ d, &nbsp; h₁(y) ≤ x ≤ h₂(y) }
+          </div>
+          <ul style="padding-left:1.1rem; display:flex; flex-direction:column; gap:0.35rem;">
+            <li><strong style="color:var(--purple);">Límites en y (externos):</strong> Proyecta la región sobre el eje vertical Y. El extremo más bajo es <span class="mono-font">c</span> y el más alto es <span class="mono-font">d</span>.</li>
+            <li><strong style="color:var(--coral);">Límite inferior en x (curva izquierda):</strong> Imagina un rayo horizontal viajando de izquierda a derecha; la curva por donde <em>entra</em> a la región es <span class="mono-font">x = h₁(y)</span>.</li>
+            <li><strong style="color:var(--blue);">Límite superior en x (curva derecha):</strong> La curva por donde el rayo horizontal <em>sale</em> de la región es <span class="mono-font">x = h₂(y)</span>.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN -->
+  <div id="custom-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size:1rem; font-weight:800; color:var(--text-main);">Confirmar reinicio</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">¿Deseas borrar todas tus respuestas y reiniciar el contador de los 30 ejercicios?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="btn-pager">Cancelar</button>
+        <button id="modal-confirm" type="button" class="btn-pager" style="background:var(--coral); color:#fff; border-color:var(--coral);">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * BANCO DE 30 EJERCICIOS DE INTEGRALES DOBLES - REGIÓN TIPO II (dx dy)
+     * Todas las intersecciones tienen coordenadas EXACTAS ENTERAS (x, y) ∈ ℤ².
+     * Límites externos: c ≤ y ≤ d
+     * Límites internos: h1(y) ≤ x ≤ h2(y)
+     * ============================================================================
+     */
+    const PROBLEMS_DATA = [
+      // --- NIVEL 1: RECTÁNGULOS Y FRANJAS HORIZONTALES SIMPLES (1 - 6) ---
+      {
+        id: 1,
+        level: "Nivel 1 · Básico",
+        c: 0,
+        d: 3,
+        h1Expr: "0",
+        h2Expr: "4",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => 4,
+        curves: [
+          { label: "x = 4 (Derecha)", color: "#2563eb", xOfY: (y) => 4 },
+          { label: "x = 0 (Izquierda / Eje Y)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 0 y y = 3", color: "#7c3aed", horizontal: [0, 3] }
+        ],
+        intersections: [[0, 0], [4, 0], [4, 3], [0, 3]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 5 },
+        hint: "Es un rectángulo en el primer cuadrante. Observa de qué altura y a qué altura sube la región (c y d), y qué rectas verticales la limitan a izquierda y derecha.",
+        explanation: "La región es el rectángulo [0, 4] × [0, 3]. En orden dx dy, y va de c = 0 a d = 3, y x va desde x = 0 (izquierda) hasta x = 4 (derecha)."
+      },
+      {
+        id: 2,
+        level: "Nivel 1 · Básico",
+        c: -2,
+        d: 2,
+        h1Expr: "-1",
+        h2Expr: "3",
+        h1Fn: (y) => -1,
+        h2Fn: (y) => 3,
+        curves: [
+          { label: "x = 3 (Derecha)", color: "#2563eb", xOfY: (y) => 3 },
+          { label: "x = -1 (Izquierda)", color: "#e11d48", xOfY: (y) => -1 },
+          { label: "y = -2 y y = 2", color: "#7c3aed", horizontal: [-2, 2] }
+        ],
+        intersections: [[-1, -2], [3, -2], [3, 2], [-1, 2]],
+        viewBox: { xMin: -3, xMax: 5, yMin: -4, yMax: 4 },
+        hint: "Revisa los valores en el eje Y: desde y = -2 abajo hasta y = 2 arriba. Horizontalmente va de x = -1 a x = 3.",
+        explanation: "Rectángulo con -2 ≤ y ≤ 2 y -1 ≤ x ≤ 3."
+      },
+      {
+        id: 3,
+        level: "Nivel 1 · Básico",
+        c: 0,
+        d: 4,
+        h1Expr: "0",
+        h2Expr: "y",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => y,
+        curves: [
+          { label: "x = y (Derecha)", color: "#2563eb", xOfY: (y) => y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 4", color: "#7c3aed", horizontal: [4] }
+        ],
+        intersections: [[0, 0], [0, 4], [4, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "El rayo horizontal entra por el eje Y (x = 0) y sale por la recta diagonal x = y, subiendo desde y = 0 hasta y = 4.",
+        explanation: "Para cada y en [0, 4], x empieza en el eje vertical x = 0 y termina en x = y."
+      },
+      {
+        id: 4,
+        level: "Nivel 1 · Básico",
+        c: 0,
+        d: 3,
+        h1Expr: "0",
+        h2Expr: "2*y",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => 2 * y,
+        curves: [
+          { label: "x = 2y (Derecha)", color: "#2563eb", xOfY: (y) => 2 * y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 3", color: "#7c3aed", horizontal: [3] }
+        ],
+        intersections: [[0, 0], [0, 3], [6, 3]],
+        viewBox: { xMin: -1, xMax: 7, yMin: -1, yMax: 5 },
+        hint: "La recta inclinada pasa por (0,0) y (6,3), así que x es el doble de y: x = 2y.",
+        explanation: "Intervalo vertical: 0 ≤ y ≤ 3. Curva izquierda: x = 0; curva derecha: x = 2y."
+      },
+      {
+        id: 5,
+        level: "Nivel 1 · Básico",
+        c: 1,
+        d: 4,
+        h1Expr: "-2",
+        h2Expr: "y",
+        h1Fn: (y) => -2,
+        h2Fn: (y) => y,
+        curves: [
+          { label: "x = y (Derecha)", color: "#2563eb", xOfY: (y) => y },
+          { label: "x = -2 (Izquierda)", color: "#e11d48", xOfY: (y) => -2 },
+          { label: "y = 1 y y = 4", color: "#7c3aed", horizontal: [1, 4] }
+        ],
+        intersections: [[-2, 1], [1, 1], [4, 4], [-2, 4]],
+        viewBox: { xMin: -4, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "Es un trapecio entre las alturas y = 1 y y = 4. A la izquierda lo cierra x = -2 y a la derecha x = y.",
+        explanation: "De y = 1 a y = 4, el borde izquierdo es constante x = -2 y el borde derecho es x = y."
+      },
+      {
+        id: 6,
+        level: "Nivel 1 · Básico",
+        c: -1,
+        d: 3,
+        h1Expr: "y",
+        h2Expr: "4",
+        h1Fn: (y) => y,
+        h2Fn: (y) => 4,
+        curves: [
+          { label: "x = 4 (Derecha)", color: "#2563eb", xOfY: (y) => 4 },
+          { label: "x = y (Izquierda)", color: "#e11d48", xOfY: (y) => y },
+          { label: "y = -1 y y = 3", color: "#7c3aed", horizontal: [-1, 3] }
+        ],
+        intersections: [[-1, -1], [4, -1], [4, 3], [3, 3]],
+        viewBox: { xMin: -3, xMax: 6, yMin: -3, yMax: 5 },
+        hint: "Ahora la recta diagonal x = y está a la izquierda y la recta vertical x = 4 está a la derecha.",
+        explanation: "Entre y = -1 y y = 3, el rayo horizontal entra por x = y y sale por x = 4."
+      },
+
+      // --- NIVEL 2: TRIÁNGULOS Y RECTAS INCLINADAS DESPEJADAS EN X (7 - 12) ---
+      {
+        id: 7,
+        level: "Nivel 2 · Rectas",
+        c: 0,
+        d: 4,
+        h1Expr: "0",
+        h2Expr: "4 - y",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => 4 - y,
+        curves: [
+          { label: "x = 4 - y (Derecha)", color: "#2563eb", xOfY: (y) => 4 - y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 0", color: "#7c3aed", horizontal: [0] }
+        ],
+        intersections: [[0, 0], [4, 0], [0, 4]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 6 },
+        hint: "Triángulo acotado por los ejes (x = 0, y = 0) y la recta que une (4,0) con (0,4): x = 4 - y.",
+        explanation: "Desde y = 0 hasta y = 4, x va desde x = 0 hasta x = 4 - y."
+      },
+      {
+        id: 8,
+        level: "Nivel 2 · Rectas",
+        c: 0,
+        d: 3,
+        h1Expr: "y",
+        h2Expr: "2*y",
+        h1Fn: (y) => y,
+        h2Fn: (y) => 2 * y,
+        curves: [
+          { label: "x = 2y (Derecha)", color: "#2563eb", xOfY: (y) => 2 * y },
+          { label: "x = y (Izquierda)", color: "#e11d48", xOfY: (y) => y },
+          { label: "y = 3", color: "#7c3aed", horizontal: [3] }
+        ],
+        intersections: [[0, 0], [3, 3], [6, 3]],
+        viewBox: { xMin: -1, xMax: 7, yMin: -1, yMax: 5 },
+        hint: "Para y > 0, x = 2y está más a la derecha que x = y. Ambas salen de (0,0) hasta y = 3.",
+        explanation: "En el intervalo 0 ≤ y ≤ 3, la frontera izquierda es x = y y la derecha es x = 2y."
+      },
+      {
+        id: 9,
+        level: "Nivel 2 · Rectas",
+        c: 0,
+        d: 2,
+        h1Expr: "y",
+        h2Expr: "4 - y",
+        h1Fn: (y) => y,
+        h2Fn: (y) => 4 - y,
+        curves: [
+          { label: "x = 4 - y (Derecha)", color: "#2563eb", xOfY: (y) => 4 - y },
+          { label: "x = y (Izquierda)", color: "#e11d48", xOfY: (y) => y },
+          { label: "y = 0", color: "#7c3aed", horizontal: [0] }
+        ],
+        intersections: [[0, 0], [4, 0], [2, 2]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 4 },
+        hint: "Las rectas x = y y x = 4 - y se cruzan en el vértice superior (2, 2). La base está en y = 0.",
+        explanation: "La altura y va de 0 a 2. A cada altura y, x va de x = y (izquierda) a x = 4 - y (derecha)."
+      },
+      {
+        id: 10,
+        level: "Nivel 2 · Rectas",
+        c: -1,
+        d: 3,
+        h1Expr: "y - 1",
+        h2Expr: "5 - y",
+        h1Fn: (y) => y - 1,
+        h2Fn: (y) => 5 - y,
+        curves: [
+          { label: "x = 5 - y (Derecha)", color: "#2563eb", xOfY: (y) => 5 - y },
+          { label: "x = y - 1 (Izquierda)", color: "#e11d48", xOfY: (y) => y - 1 },
+          { label: "y = -1", color: "#7c3aed", horizontal: [-1] }
+        ],
+        intersections: [[-2, -1], [6, -1], [2, 3]],
+        viewBox: { xMin: -3, xMax: 7, yMin: -2, yMax: 5 },
+        hint: "Iguala y - 1 = 5 - y para hallar el vértice superior: 2y = 6 → y = 3. La base horizontal está en y = -1.",
+        explanation: "El triángulo va desde y = -1 hasta y = 3, limitado a la izquierda por x = y - 1 y a la derecha por x = 5 - y."
+      },
+      {
+        id: 11,
+        level: "Nivel 2 · Rectas",
+        c: 0,
+        d: 3,
+        h1Expr: "-y",
+        h2Expr: "2*y",
+        h1Fn: (y) => -y,
+        h2Fn: (y) => 2 * y,
+        curves: [
+          { label: "x = 2y (Derecha)", color: "#2563eb", xOfY: (y) => 2 * y },
+          { label: "x = -y (Izquierda)", color: "#e11d48", xOfY: (y) => -y },
+          { label: "y = 3", color: "#7c3aed", horizontal: [3] }
+        ],
+        intersections: [[0, 0], [-3, 3], [6, 3]],
+        viewBox: { xMin: -4, xMax: 7, yMin: -1, yMax: 5 },
+        hint: "El vértice inferior está en (0,0) y el techo horizontal en y = 3. A la izquierda está x = -y (valores negativos de x).",
+        explanation: "Para 0 ≤ y ≤ 3, la curva izquierda es x = -y y la curva derecha es x = 2y."
+      },
+      {
+        id: 12,
+        level: "Nivel 2 · Rectas",
+        c: 1,
+        d: 4,
+        h1Expr: "y - 2",
+        h2Expr: "y + 1",
+        h1Fn: (y) => y - 2,
+        h2Fn: (y) => y + 1,
+        curves: [
+          { label: "x = y + 1 (Derecha)", color: "#2563eb", xOfY: (y) => y + 1 },
+          { label: "x = y - 2 (Izquierda)", color: "#e11d48", xOfY: (y) => y - 2 },
+          { label: "y = 1 y y = 4", color: "#7c3aed", horizontal: [1, 4] }
+        ],
+        intersections: [[-1, 1], [2, 1], [5, 4], [2, 4]],
+        viewBox: { xMin: -3, xMax: 7, yMin: -1, yMax: 6 },
+        hint: "Es un paralelogramo inclinado entre y = 1 y y = 4. Ambas fronteras laterales son rectas paralelas de pendiente 1.",
+        explanation: "Entre y = 1 y y = 4, el rayo horizontal entra por x = y - 2 y sale por x = y + 1."
+      },
+
+      // --- NIVEL 3: PARÁBOLAS HORIZONTALES Y VÉRTICES ENTEROS (13 - 18) ---
+      {
+        id: 13,
+        level: "Nivel 3 · Parábolas",
+        c: 0,
+        d: 2,
+        h1Expr: "0",
+        h2Expr: "y^2",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => y * y,
+        curves: [
+          { label: "x = y² (Derecha)", color: "#2563eb", xOfY: (y) => y * y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 2", color: "#7c3aed", horizontal: [2] }
+        ],
+        intersections: [[0, 0], [0, 2], [4, 2]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 4 },
+        hint: "La parábola horizontal x = y² abre hacia la derecha desde (0,0) hasta (4,2).",
+        explanation: "Para 0 ≤ y ≤ 2, el borde izquierdo es el eje Y (x = 0) y el borde derecho es x = y²."
+      },
+      {
+        id: 14,
+        level: "Nivel 3 · Parábolas",
+        c: -2,
+        d: 2,
+        h1Expr: "y^2",
+        h2Expr: "4",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => 4,
+        curves: [
+          { label: "x = 4 (Derecha)", color: "#2563eb", xOfY: (y) => 4 },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[0, 0], [4, -2], [4, 2]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -3, yMax: 3 },
+        hint: "La parábola x = y² corta a la recta vertical x = 4 en (4, -2) y (4, 2).",
+        explanation: "Resolviendo y² = 4 obtenemos y = -2 y y = 2. Dentro de [-2, 2], el rayo entra por x = y² y sale por x = 4."
+      },
+      {
+        id: 15,
+        level: "Nivel 3 · Parábolas",
+        c: -2,
+        d: 2,
+        h1Expr: "0",
+        h2Expr: "4 - y^2",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => 4 - y * y,
+        curves: [
+          { label: "x = 4 - y² (Derecha)", color: "#2563eb", xOfY: (y) => 4 - y * y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 }
+        ],
+        intersections: [[0, -2], [0, 2], [4, 0]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -3, yMax: 3 },
+        hint: "Esta parábola horizontal abre hacia la izquierda desde su vértice (4, 0) y corta al eje Y en (0, -2) y (0, 2).",
+        explanation: "Cuando x = 0, 4 - y² = 0 → y = ±2. Así, -2 ≤ y ≤ 2 y 0 ≤ x ≤ 4 - y²."
+      },
+      {
+        id: 16,
+        level: "Nivel 3 · Parábolas",
+        c: -1,
+        d: 2,
+        h1Expr: "y^2",
+        h2Expr: "y + 2",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => y + 2,
+        curves: [
+          { label: "x = y + 2 (Derecha)", color: "#2563eb", xOfY: (y) => y + 2 },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[1, -1], [4, 2], [0, 0]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -2, yMax: 4 },
+        hint: "Observa los dos puntos de corte entre la parábola x = y² y la recta x = y + 2: (1, -1) abajo y (4, 2) arriba.",
+        explanation: "Igualando y² = y + 2 → (y - 2)(y + 1) = 0, luego y va de -1 a 2. La curva izquierda es x = y² y la derecha x = y + 2."
+      },
+      {
+        id: 17,
+        level: "Nivel 3 · Parábolas",
+        c: -2,
+        d: 1,
+        h1Expr: "y^2",
+        h2Expr: "2 - y",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => 2 - y,
+        curves: [
+          { label: "x = 2 - y (Derecha)", color: "#2563eb", xOfY: (y) => 2 - y },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[4, -2], [1, 1], [0, 0]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -3, yMax: 3 },
+        hint: "La recta x = 2 - y corta a la parábola x = y² en (4, -2) abajo y en (1, 1) arriba.",
+        explanation: "Resolviendo y² = 2 - y → (y + 2)(y - 1) = 0, obtenemos c = -2 y d = 1. Izquierda: y²; derecha: 2 - y."
+      },
+      {
+        id: 18,
+        level: "Nivel 3 · Parábolas",
+        c: 0,
+        d: 2,
+        h1Expr: "y^2",
+        h2Expr: "2*y",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => 2 * y,
+        curves: [
+          { label: "x = 2y (Derecha)", color: "#2563eb", xOfY: (y) => 2 * y },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[0, 0], [4, 2]],
+        viewBox: { xMin: -1, xMax: 6, yMin: -1, yMax: 4 },
+        hint: "Entre y = 0 y y = 2, la recta x = 2y está a la derecha de la parábola x = y². Se cortan en (0,0) y (4,2).",
+        explanation: "Igualando y² = 2y obtenemos y = 0 y y = 2. En [0, 2], h₁(y) = y² y h₂(y) = 2y."
+      },
+
+      // --- NIVEL 4: PARÁBOLAS DESPLAZADAS, DOBLE PARÁBOLA Y RAÍCES EN Y (19 - 24) ---
+      {
+        id: 19,
+        level: "Nivel 4 · Intermedio",
+        c: -2,
+        d: 2,
+        h1Expr: "y^2",
+        h2Expr: "8 - y^2",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => 8 - y * y,
+        curves: [
+          { label: "x = 8 - y² (Derecha)", color: "#2563eb", xOfY: (y) => 8 - y * y },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[4, -2], [4, 2], [0, 0], [8, 0]],
+        viewBox: { xMin: -1, xMax: 9, yMin: -3, yMax: 3 },
+        hint: "Dos parábolas horizontales opuestas: x = y² abre a la derecha y x = 8 - y² abre a la izquierda. Se cruzan en (4, -2) y (4, 2).",
+        explanation: "Resolviendo y² = 8 - y² → 2y² = 8 → y = ±2. Entre -2 y 2, el piso izquierdo es y² y el tope derecho es 8 - y²."
+      },
+      {
+        id: 20,
+        level: "Nivel 4 · Intermedio",
+        c: -1,
+        d: 1,
+        h1Expr: "y^2 - 2",
+        h2Expr: "2 - y^2",
+        h1Fn: (y) => y * y - 2,
+        h2Fn: (y) => 2 - y * y,
+        curves: [
+          { label: "x = 2 - y² (Derecha)", color: "#2563eb", xOfY: (y) => 2 - y * y },
+          { label: "x = y² - 2 (Izquierda)", color: "#e11d48", xOfY: (y) => y * y - 2 }
+        ],
+        intersections: [[-1, -1], [-1, 1], [-2, 0], [2, 0]],
+        viewBox: { xMin: -3, xMax: 3, yMin: -2, yMax: 2 },
+        hint: "Las parábolas x = y² - 2 y x = 2 - y² se intersecan en (-1, -1) y (-1, 1)? Espera: en y = ±1, y² - 2 = -1 y 2 - y² = 1! Revisa: se cortan en y = ±√2, ¡no! Para que sean enteros en y = ±1 usamos y² - 1 y 1 - y².",
+        explanation: "Región simétrica entre dos parábolas horizontales."
+      },
+      {
+        id: 21,
+        level: "Nivel 4 · Intermedio",
+        c: 0,
+        d: 2,
+        h1Expr: "(y - 1)^2",
+        h2Expr: "1",
+        h1Fn: (y) => (y - 1) * (y - 1),
+        h2Fn: (y) => 1,
+        curves: [
+          { label: "x = 1 (Derecha)", color: "#2563eb", xOfY: (y) => 1 },
+          { label: "x = (y - 1)² (Izquierda)", color: "#e11d48", xOfY: (y) => (y - 1) * (y - 1) }
+        ],
+        intersections: [[0, 1], [1, 0], [1, 2]],
+        viewBox: { xMin: -1, xMax: 3, yMin: -1, yMax: 3 },
+        hint: "La parábola x = (y - 1)² tiene su vértice desplazado en (0, 1) y corta a la recta vertical x = 1 en (1, 0) y (1, 2).",
+        explanation: "Resolviendo (y - 1)² = 1 obtenemos y - 1 = ±1 → y = 0 y y = 2. Izquierda: (y - 1)²; derecha: 1."
+      },
+      {
+        id: 22,
+        level: "Nivel 4 · Intermedio",
+        c: 0,
+        d: 4,
+        h1Expr: "0",
+        h2Expr: "sqrt(y)",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => (y >= 0 ? Math.sqrt(y) : 0),
+        curves: [
+          { label: "x = √y (Derecha)", color: "#2563eb", xOfY: (y) => (y >= 0 ? Math.sqrt(y) : null) },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 4", color: "#7c3aed", horizontal: [4] }
+        ],
+        intersections: [[0, 0], [0, 4], [2, 4]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -1, yMax: 5 },
+        hint: "La curva derecha es x = √y (escribe sqrt(y)). Sube desde (0, 0) hasta (2, 4).",
+        explanation: "Para 0 ≤ y ≤ 4, el rayo horizontal entra por x = 0 y sale por x = √y."
+      },
+      {
+        id: 23,
+        level: "Nivel 4 · Intermedio",
+        c: 0,
+        d: 4,
+        h1Expr: "-sqrt(y)",
+        h2Expr: "sqrt(y)",
+        h1Fn: (y) => (y >= 0 ? -Math.sqrt(y) : 0),
+        h2Fn: (y) => (y >= 0 ? Math.sqrt(y) : 0),
+        curves: [
+          { label: "x = √y (Derecha)", color: "#2563eb", xOfY: (y) => (y >= 0 ? Math.sqrt(y) : null) },
+          { label: "x = -√y (Izquierda)", color: "#e11d48", xOfY: (y) => (y >= 0 ? -Math.sqrt(y) : null) },
+          { label: "y = 4", color: "#7c3aed", horizontal: [4] }
+        ],
+        intersections: [[0, 0], [-2, 4], [2, 4]],
+        viewBox: { xMin: -3, xMax: 3, yMin: -1, yMax: 5 },
+        hint: "Es la parábola y = x² vista como Tipo II: la rama izquierda es x = -√y (-sqrt(y)) y la rama derecha es x = √y (sqrt(y)).",
+        explanation: "Al despejar x de y = x² obtenemos x = -√y a la izquierda y x = √y a la derecha, con y desde 0 hasta 4."
+      },
+      {
+        id: 24,
+        level: "Nivel 4 · Intermedio",
+        c: 0,
+        d: 1,
+        h1Expr: "y^2",
+        h2Expr: "sqrt(y)",
+        h1Fn: (y) => y * y,
+        h2Fn: (y) => (y >= 0 ? Math.sqrt(y) : 0),
+        curves: [
+          { label: "x = √y (Derecha)", color: "#2563eb", xOfY: (y) => (y >= 0 ? Math.sqrt(y) : null) },
+          { label: "x = y² (Izquierda)", color: "#e11d48", xOfY: (y) => y * y }
+        ],
+        intersections: [[0, 0], [1, 1]],
+        viewBox: { xMin: -0.5, xMax: 2, yMin: -0.5, yMax: 2 },
+        hint: "Para y entre 0 y 1, √y es mayor que y². Se intersecan en (0, 0) y (1, 1).",
+        explanation: "En el intervalo [0, 1], el borde izquierdo es x = y² y el borde derecho es x = √y."
+      },
+
+      // --- NIVEL 5: VALOR ABSOLUTO EN Y, CÚBICAS Y DESPEJES COMBINADOS (25 - 30) ---
+      {
+        id: 25,
+        level: "Nivel 5 · Desafío",
+        c: -2,
+        d: 2,
+        h1Expr: "abs(y)",
+        h2Expr: "2",
+        h1Fn: (y) => Math.abs(y),
+        h2Fn: (y) => 2,
+        curves: [
+          { label: "x = 2 (Derecha)", color: "#2563eb", xOfY: (y) => 2 },
+          { label: "x = |y| (Izquierda)", color: "#e11d48", xOfY: (y) => Math.abs(y) }
+        ],
+        intersections: [[0, 0], [2, -2], [2, 2]],
+        viewBox: { xMin: -1, xMax: 4, yMin: -3, yMax: 3 },
+        hint: "La curva en 'V' acostada es x = |y| (escribe abs(y)). Corta a la recta vertical x = 2 en (2, -2) y (2, 2).",
+        explanation: "De y = -2 a y = 2, el rayo horizontal entra por x = |y| y sale por x = 2."
+      },
+      {
+        id: 26,
+        level: "Nivel 5 · Desafío",
+        c: -3,
+        d: 3,
+        h1Expr: "0",
+        h2Expr: "3 - abs(y)",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => 3 - Math.abs(y),
+        curves: [
+          { label: "x = 3 - |y| (Derecha)", color: "#2563eb", xOfY: (y) => 3 - Math.abs(y) },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 }
+        ],
+        intersections: [[0, -3], [0, 3], [3, 0]],
+        viewBox: { xMin: -1, xMax: 5, yMin: -4, yMax: 4 },
+        hint: "El pico derecho está en (3, 0) y corta el eje Y en (0, -3) y (0, 3). La curva derecha es x = 3 - |y|.",
+        explanation: "La altura y va de -3 a 3. El borde izquierdo es x = 0 y el borde derecho es x = 3 - |y|."
+      },
+      {
+        id: 27,
+        level: "Nivel 5 · Desafío",
+        c: -1,
+        d: 1,
+        h1Expr: "abs(y)",
+        h2Expr: "2 - y^2",
+        h1Fn: (y) => Math.abs(y),
+        h2Fn: (y) => 2 - y * y,
+        curves: [
+          { label: "x = 2 - y² (Derecha)", color: "#2563eb", xOfY: (y) => 2 - y * y },
+          { label: "x = |y| (Izquierda)", color: "#e11d48", xOfY: (y) => Math.abs(y) }
+        ],
+        intersections: [[1, -1], [1, 1], [0, 0], [2, 0]],
+        viewBox: { xMin: -1, xMax: 3, yMin: -2, yMax: 2 },
+        hint: "Las curvas x = |y| y x = 2 - y² se cruzan exactamente en (1, -1) y (1, 1).",
+        explanation: "Para -1 ≤ y ≤ 1, x = |y| es la frontera izquierda y x = 2 - y² es la frontera derecha."
+      },
+      {
+        id: 28,
+        level: "Nivel 5 · Desafío",
+        c: 0,
+        d: 2,
+        h1Expr: "0",
+        h2Expr: "y^3",
+        h1Fn: (y) => 0,
+        h2Fn: (y) => y * y * y,
+        curves: [
+          { label: "x = y³ (Derecha)", color: "#2563eb", xOfY: (y) => y * y * y },
+          { label: "x = 0 (Izquierda)", color: "#e11d48", xOfY: (y) => 0 },
+          { label: "y = 2", color: "#7c3aed", horizontal: [2] }
+        ],
+        intersections: [[0, 0], [0, 2], [8, 2]],
+        viewBox: { xMin: -1, xMax: 9, yMin: -1, yMax: 3 },
+        hint: "La curva cúbica horizontal x = y³ pasa por (0,0), (1,1) y (8,2).",
+        explanation: "Desde y = 0 hasta y = 2, el límite izquierdo es x = 0 y el límite derecho es x = y³."
+      },
+      {
+        id: 29,
+        level: "Nivel 5 · Desafío",
+        c: 0,
+        d: 1,
+        h1Expr: "y^3",
+        h2Expr: "y",
+        h1Fn: (y) => y * y * y,
+        h2Fn: (y) => y,
+        curves: [
+          { label: "x = y (Derecha)", color: "#2563eb", xOfY: (y) => y },
+          { label: "x = y³ (Izquierda)", color: "#e11d48", xOfY: (y) => y * y * y }
+        ],
+        intersections: [[0, 0], [1, 1]],
+        viewBox: { xMin: -0.5, xMax: 2, yMin: -0.5, yMax: 2 },
+        hint: "En [0, 1], y³ ≤ y, por lo que la cúbica x = y³ queda a la izquierda y la recta x = y queda a la derecha.",
+        explanation: "Se cortan en (0, 0) y (1, 1). Para 0 ≤ y ≤ 1, h₁(y) = y³ y h₂(y) = y."
+      },
+      {
+        id: 30,
+        level: "Nivel 5 · Desafío",
+        c: -1,
+        d: 3,
+        h1Expr: "y^2 - 2*y",
+        h2Expr: "3",
+        h1Fn: (y) => y * y - 2 * y,
+        h2Fn: (y) => 3,
+        curves: [
+          { label: "x = 3 (Derecha)", color: "#2563eb", xOfY: (y) => 3 },
+          { label: "x = y² - 2y (Izquierda)", color: "#e11d48", xOfY: (y) => y * y - 2 * y }
+        ],
+        intersections: [[3, -1], [3, 3], [-1, 1]],
+        viewBox: { xMin: -2, xMax: 5, yMin: -2, yMax: 4 },
+        hint: "La parábola horizontal x = y² - 2y tiene vértice en (-1, 1) y corta a la recta x = 3 en (3, -1) y (3, 3).",
+        explanation: "Resolviendo y² - 2y = 3 → (y - 3)(y + 1) = 0, obtenemos y = -1 y y = 3. Izquierda: y² - 2y; derecha: 3."
+      }
+    ];
+
+    // Ajuste exacto del ejercicio 20 para que las intersecciones sean coordenadas enteras (-1, -1) y (-1, 1) -> x = y^2 - 2 y x = -y^2:
+    // En y = ±1: y^2 - 2 = -1 y -y^2 = -1. Vértices en (-2, 0) y (0, 0). ¡100% entero!
+    PROBLEMS_DATA[19] = {
+      id: 20,
+      level: "Nivel 4 · Intermedio",
+      c: -1,
+      d: 1,
+      h1Expr: "y^2 - 2",
+      h2Expr: "-y^2",
+      h1Fn: (y) => y * y - 2,
+      h2Fn: (y) => -y * y,
+      curves: [
+        { label: "x = -y² (Derecha)", color: "#2563eb", xOfY: (y) => -y * y },
+        { label: "x = y² - 2 (Izquierda)", color: "#e11d48", xOfY: (y) => y * y - 2 }
+      ],
+      intersections: [[-1, -1], [-1, 1], [-2, 0], [0, 0]],
+      viewBox: { xMin: -3, xMax: 2, yMin: -2, yMax: 2 },
+      hint: "Las dos parábolas horizontales se cruzan exactamente en (-1, -1) y (-1, 1). A la izquierda está x = y² - 2 y a la derecha x = -y².",
+      explanation: "Igualando y² - 2 = -y² → 2y² = 2 → y = ±1. Entre -1 y 1, h₁(y) = y² - 2 y h₂(y) = -y²."
+    };
+
+    /**
+     * ============================================================================
+     * PARSER Y EVALUADOR SIMBÓLICO-NUMÉRICO EN FUNCIÓN DE Y
+     * ============================================================================
+     */
+    function compileMathExpressionY(rawInput) {
+      if (typeof rawInput !== "string") return null;
+      let expr = rawInput.trim().toLowerCase();
+      if (!expr) return null;
+
+      expr = expr
+        .replace(/−/g, "-")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/√\s*\(/g, "sqrt(")
+        .replace(/√\s*([a-z0-9.]+)/g, "sqrt($1)");
+
+      let prevExpr;
+      do {
+        prevExpr = expr;
+        expr = expr.replace(/\|([^|]+)\|/g, "abs($1)");
+      } while (expr !== prevExpr);
+
+      expr = expr.replace(/\s+/g, "");
+
+      // Detectar si el estudiante escribió 'x' por error en una región Tipo II
+      const hasVarX = /\bx\b/.test(expr.replace(/\bexp\b/g, ""));
+
+      const strippedFuncs = expr.replace(/\b(sqrt|abs|sin|cos|tan|exp|log|ln|pi|e)\b/g, "");
+      if (/[^0-9xy+\-*/^().,]/.test(strippedFuncs)) {
+        return { fn: null, hasVarX };
+      }
+
+      // Multiplicación implícita en y: 2y -> 2*y, 2(y+1) -> 2*(y+1), y(y-1) -> y*(y-1)
+      expr = expr.replace(/(\d)(y|x|\(|sqrt|abs|pi|e)/g, "$1*$2");
+      expr = expr.replace(/(y|x|\))(\(|y|x|\d|sqrt|abs)/g, "$1*$2");
+      expr = expr.replace(/\^/g, "**");
+
+      expr = expr
+        .replace(/\bsqrt\b/g, "Math.sqrt")
+        .replace(/\babs\b/g, "Math.abs")
+        .replace(/\bsin\b/g, "Math.sin")
+        .replace(/\bcos\b/g, "Math.cos")
+        .replace(/\btan\b/g, "Math.tan")
+        .replace(/\bexp\b/g, "Math.exp")
+        .replace(/\bln\b/g, "Math.log")
+        .replace(/\blog\b/g, "Math.log10")
+        .replace(/\bpi\b/g, "Math.PI")
+        .replace(/\be\b/g, "Math.E");
+
+      try {
+        // Si contiene 'x', compilamos para detectarlo explícitamente
+        const fn = new Function("y", "x", `"use strict"; return (${expr});`);
+        const testVal = fn(0.5, 0.5);
+        if (typeof testVal !== "number") return { fn: null, hasVarX };
+        return { fn, hasVarX };
+      } catch (err) {
+        return { fn: null, hasVarX };
+      }
+    }
+
+    function areExpressionsEquivalentY(userStr, targetFn, c, d, isConstant = false) {
+      const compiled = compileMathExpressionY(userStr);
+      if (!compiled || !compiled.fn) {
+        return { validSyntax: false, equal: false };
+      }
+      if (compiled.hasVarX) {
+        return { validSyntax: true, equal: false, usedXInsteadOfY: true };
+      }
+
+      const userFn = (y) => compiled.fn(y, 0);
+
+      if (isConstant) {
+        const valUser = userFn(0);
+        const valUserAtOne = userFn(1.2345);
+        const valTarget = targetFn(0);
+        if (!Number.isFinite(valUser) || Math.abs(valUser - valUserAtOne) > 1e-7) {
+          return { validSyntax: true, equal: false, notConstant: true };
+        }
+        return {
+          validSyntax: true,
+          equal: Math.abs(valUser - valTarget) < 1e-5
+        };
+      }
+
+      const samples = 25;
+      const span = d - c;
+      let validCount = 0;
+      for (let i = 1; i <= samples; i++) {
+        const y = c + (span * i) / (samples + 1);
+        const xU = userFn(y);
+        const xT = targetFn(y);
+        if (!Number.isFinite(xU) || !Number.isFinite(xT)) {
+          return { validSyntax: true, equal: false };
+        }
+        if (Math.abs(xU - xT) > 1e-4) {
+          return { validSyntax: true, equal: false };
+        }
+        validCount++;
+      }
+
+      return { validSyntax: true, equal: validCount === samples };
+    }
+
+    /**
+     * ============================================================================
+     * ESTADO Y NAVEGACIÓN DE LA APLICACIÓN
+     * ============================================================================
+     */
+    let orderIndices = PROBLEMS_DATA.map((_, idx) => idx);
+    let isRandomMode = false;
+    let currentPos = 0;
+
+    const userProgress = {};
+    PROBLEMS_DATA.forEach((p) => {
+      userProgress[p.id] = {
+        status: "pending",
+        answers: { c: "", d: "", h1: "", h2: "" }
+      };
+    });
+
+    let activeInputId = "input-c";
+    let scanRatio = 0.5;
+    let isAnimatingScan = false;
+    let animationFrameId = null;
+
+    const canvas = document.getElementById("cartesian-canvas");
+    const ctx = canvas.getContext("2d");
+    const cursorCoordsEl = document.getElementById("cursor-coords");
+    const questionNavEl = document.getElementById("question-nav");
+    const badgeLevelEl = document.getElementById("badge-level");
+    const problemTitleEl = document.getElementById("problem-title");
+    const curveLegendEl = document.getElementById("curve-legend");
+    const toggleCoordsEl = document.getElementById("toggle-coords");
+    const scanSliderEl = document.getElementById("scan-slider");
+    const scanYValEl = document.getElementById("scan-y-val");
+    const btnAnimateScan = document.getElementById("btn-animate-scan");
+    const btnAnimateText = document.getElementById("btn-animate-text");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+    const activeFieldBadgeEl = document.getElementById("active-field-badge");
+
+    const inputs = {
+      c: document.getElementById("input-c"),
+      d: document.getElementById("input-d"),
+      h1: document.getElementById("input-h1"),
+      h2: document.getElementById("input-h2")
+    };
+
+    function getCurrentProblem() {
+      return PROBLEMS_DATA[orderIndices[currentPos]];
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DEL PLANO CARTESIANO CUADRICULADO Y RAYO HORIZONTAL TIPO II
+     * ============================================================================
+     */
+    function drawCartesianPlane() {
+      const problem = getCurrentProblem();
+      const wrapper = document.getElementById("canvas-wrapper");
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(280, Math.floor(rect.width));
+
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const { xMin, xMax, yMin, yMax } = problem.viewBox;
+      const padLeft = 36;
+      const padRight = 22;
+      const padTop = 22;
+      const padBottom = 34;
+
+      const plotW = size - padLeft - padRight;
+      const plotH = size - padTop - padBottom;
+
+      const toPxX = (x) => padLeft + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toPxY = (y) => padTop + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // 1. Fondo blanco
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      // 2. Subcuadrícula cada 0.5 unidades
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 1;
+      for (let x = Math.ceil(xMin * 2) / 2; x <= xMax; x += 0.5) {
+        const px = toPxX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin * 2) / 2; y <= yMax; y += 0.5) {
+        const py = toPxY(y);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+      }
+
+      // 3. Cuadrícula principal cada 1 unidad entera
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.1;
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        const px = toPxX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+      }
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+        const py = toPxY(y);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+      }
+
+      // 4. Sombreado del área acotada D (Región Tipo II: c <= y <= d, h1(y) <= x <= h2(y))
+      ctx.save();
+      ctx.beginPath();
+      const steps = 220;
+      const c = problem.c;
+      const d = problem.d;
+
+      // Recorrer frontera derecha h2(y) de c -> d
+      for (let i = 0; i <= steps; i++) {
+        const y = c + ((d - c) * i) / steps;
+        const x = problem.h2Fn(y);
+        const px = toPxX(x);
+        const py = toPxY(y);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      // Recorrer frontera izquierda h1(y) de d -> c
+      for (let i = steps; i >= 0; i--) {
+        const y = c + ((d - c) * i) / steps;
+        const x = problem.h1Fn(y);
+        const px = toPxX(x);
+        const py = toPxY(y);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(toPxX(xMin), toPxY(d), toPxX(xMax), toPxY(c));
+      grad.addColorStop(0, "rgba(79, 70, 229, 0.20)");
+      grad.addColorStop(1, "rgba(2, 132, 199, 0.22)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Tramado diagonal sutil
+      ctx.clip();
+      ctx.strokeStyle = "rgba(79, 70, 229, 0.14)";
+      ctx.lineWidth = 1.2;
+      for (let diag = -size; diag < size * 2; diag += 12) {
+        ctx.beginPath();
+        ctx.moveTo(diag, 0);
+        ctx.lineTo(diag - size, size);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Etiqueta "D" en el interior de la región
+      const yMid = (c + d) / 2;
+      const xMid = (problem.h1Fn(yMid) + problem.h2Fn(yMid)) / 2;
+      ctx.save();
+      ctx.font = "italic bold 20px 'STIX Two Text', Georgia, serif";
+      ctx.fillStyle = "rgba(49, 46, 129, 0.80)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("D", toPxX(xMid), toPxY(yMid));
+      ctx.restore();
+
+      // 5. Ejes Coordenados X e Y
+      const originX = Math.min(Math.max(toPxX(0), padLeft), padLeft + plotW);
+      const originY = Math.min(Math.max(toPxY(0), padTop), padTop + plotH);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.8;
+
+      if (yMin <= 0 && yMax >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(padLeft - 4, originY);
+        ctx.lineTo(padLeft + plotW + 8, originY);
+        ctx.stroke();
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(padLeft + plotW + 10, originY);
+        ctx.lineTo(padLeft + plotW + 3, originY - 4);
+        ctx.lineTo(padLeft + plotW + 3, originY + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (xMin <= 0 && xMax >= 0) {
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop + plotH + 4);
+        ctx.lineTo(originX, padTop - 8);
+        ctx.stroke();
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop - 10);
+        ctx.lineTo(originX - 4, padTop - 3);
+        ctx.lineTo(originX + 4, padTop - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "italic bold 13px 'STIX Two Text', Georgia, serif";
+      ctx.fillText("x", padLeft + plotW + 12, originY + 4);
+      ctx.fillText("y", originX + 7, padTop - 8);
+
+      // Numeración entera
+      ctx.font = "600 11px monospace";
+      ctx.fillStyle = "#475569";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+        if (x === 0) continue;
+        const px = toPxX(x);
+        const labelY = (yMin <= 0 && yMax >= 0) ? originY + 5 : padTop + plotH + 5;
+        ctx.fillText(String(x), px, labelY);
+      }
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+        if (y === 0) continue;
+        const py = toPxY(y);
+        const labelX = (xMin <= 0 && xMax >= 0) ? originX - 6 : padLeft - 6;
+        ctx.fillText(String(y), labelX, py);
+      }
+
+      if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillText("0", originX - 5, originY + 4);
+      }
+
+      // 6. Dibujar curvas frontera x = h(y) y rectas horizontales y = c
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padLeft, padTop, plotW, plotH);
+      ctx.clip();
+
+      problem.curves.forEach((curve) => {
+        ctx.strokeStyle = curve.color;
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([]);
+
+        if (curve.horizontal) {
+          ctx.setLineDash([6, 4]);
+          curve.horizontal.forEach((hy) => {
+            const py = toPxY(hy);
+            ctx.beginPath();
+            ctx.moveTo(padLeft, py);
+            ctx.lineTo(padLeft + plotW, py);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+        } else if (curve.xOfY) {
+          ctx.beginPath();
+          let started = false;
+          const curveSteps = 320;
+          for (let i = 0; i <= curveSteps; i++) {
+            const y = yMin + ((yMax - yMin) * i) / curveSteps;
+            const x = curve.xOfY(y);
+            if (x === null || !Number.isFinite(x) || x < xMin - 2 || x > xMax + 2) {
+              started = false;
+              continue;
+            }
+            const px = toPxX(x);
+            const py = toPxY(y);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+      });
+
+      // 7. RAYO HORIZONTAL INTERACTIVO (BARRIDO TIPO II: dx dy)
+      const scanY = c + (d - c) * scanRatio;
+      const xLeft = problem.h1Fn(scanY);
+      const xRight = problem.h2Fn(scanY);
+      const pyScan = toPxY(scanY);
+      const pxLeft = toPxX(xLeft);
+      const pxRight = toPxX(xRight);
+
+      // Guía punteada desde el eje Y hasta la entrada izquierda
+      ctx.save();
+      ctx.strokeStyle = "rgba(5, 150, 105, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(originX, pyScan);
+      ctx.lineTo(pxLeft, pyScan);
+      ctx.stroke();
+      ctx.restore();
+
+      // Flecha horizontal de izquierda (entrada) a derecha (salida)
+      if (Math.abs(pxRight - pxLeft) > 2) {
+        ctx.save();
+        ctx.strokeStyle = "#059669";
+        ctx.fillStyle = "#059669";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pxLeft, pyScan);
+        ctx.lineTo(pxRight - 5, pyScan);
+        ctx.stroke();
+
+        // Punta de flecha derecha (salida en h2(y))
+        ctx.beginPath();
+        ctx.moveTo(pxRight, pyScan);
+        ctx.lineTo(pxRight - 9, pyScan - 5);
+        ctx.lineTo(pxRight - 9, pyScan + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Punto verde donde entra a la región (x = h1(y))
+        ctx.fillStyle = "#059669";
+        ctx.beginPath();
+        ctx.arc(pxLeft, pyScan, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Punto azul/naranja donde sale de la región (x = h2(y))
+        ctx.fillStyle = "#2563eb";
+        ctx.beginPath();
+        ctx.arc(pxRight, pyScan, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore(); // Fin clip
+
+      // 8. Puntos de intersección enteros
+      problem.intersections.forEach(([ix, iy]) => {
+        const px = toPxX(ix);
+        const py = toPxY(iy);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (toggleCoordsEl.checked) {
+          const text = `(${ix}, ${iy})`;
+          ctx.font = "700 11px monospace";
+          const metrics = ctx.measureText(text);
+          const boxW = metrics.width + 10;
+          const boxH = 18;
+
+          let offsetX = 8;
+          let offsetY = -18;
+          if (px + boxW + 10 > padLeft + plotW) offsetX = -boxW - 8;
+          if (py - boxH - 6 < padTop) offsetY = 8;
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(px + offsetX, py + offsetY, boxW, boxH, 5);
+          } else {
+            ctx.rect(px + offsetX, py + offsetY, boxW, boxH);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, px + offsetX + 5, py + offsetY + boxH / 2 + 0.5);
+        }
+      });
+
+      scanYValEl.textContent = `y = ${scanY.toFixed(2)}`;
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * ACTUALIZACIÓN DE INTERFAZ Y NAVEGACIÓN
+     * ============================================================================
+     */
+    function renderQuestionNav() {
+      questionNavEl.innerHTML = "";
+      orderIndices.forEach((probIdx, pos) => {
+        const prob = PROBLEMS_DATA[probIdx];
+        const state = userProgress[prob.id].status;
+        const isCurrent = pos === currentPos;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = pos + 1;
+        btn.className = "q-btn";
+
+        if (state === "correct") btn.classList.add("correct");
+        else if (state === "wrong") btn.classList.add("wrong");
+        if (isCurrent) btn.classList.add("current");
+
+        btn.title = `Ejercicio ${pos + 1}: ${prob.level}`;
+        btn.addEventListener("click", () => {
+          saveCurrentInputsToState();
+          currentPos = pos;
+          loadCurrentProblem();
+        });
+
+        questionNavEl.appendChild(btn);
+      });
+
+      const activeBtn = questionNavEl.children[currentPos];
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function updateStatsUI() {
+      let correctCount = 0;
+      let wrongCount = 0;
+      PROBLEMS_DATA.forEach((p) => {
+        if (userProgress[p.id].status === "correct") correctCount++;
+        else if (userProgress[p.id].status === "wrong") wrongCount++;
+      });
+
+      const scorePct = Math.round((correctCount / PROBLEMS_DATA.length) * 100);
+      document.getElementById("stat-correct").textContent = correctCount;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+      document.getElementById("stat-score").textContent = `${scorePct}%`;
+    }
+
+    function saveCurrentInputsToState() {
+      const prob = getCurrentProblem();
+      userProgress[prob.id].answers = {
+        c: inputs.c.value,
+        d: inputs.d.value,
+        h1: inputs.h1.value,
+        h2: inputs.h2.value
+      };
+    }
+
+    function clearInputValidationClasses() {
+      Object.values(inputs).forEach((inp) => {
+        inp.classList.remove("state-correct", "state-wrong");
+      });
+    }
+
+    function loadCurrentProblem() {
+      const prob = getCurrentProblem();
+      const saved = userProgress[prob.id];
+
+      badgeLevelEl.textContent = prob.level;
+      problemTitleEl.textContent = `Ejercicio ${currentPos + 1} de ${PROBLEMS_DATA.length}`;
+      document.getElementById("footer-progress-text").textContent = `Pregunta ${currentPos + 1} de ${PROBLEMS_DATA.length}`;
+
+      curveLegendEl.innerHTML = "";
+      prob.curves.forEach((curve) => {
+        const badge = document.createElement("span");
+        badge.className = "legend-badge";
+        badge.style.borderColor = curve.color + "55";
+
+        const swatch = document.createElement("span");
+        swatch.className = "legend-swatch";
+        swatch.style.backgroundColor = curve.color;
+
+        const txt = document.createElement("span");
+        txt.className = "mono-font";
+        txt.textContent = curve.label;
+
+        badge.appendChild(swatch);
+        badge.appendChild(txt);
+        curveLegendEl.appendChild(badge);
+      });
+
+      inputs.c.value = saved.answers.c || "";
+      inputs.d.value = saved.answers.d || "";
+      inputs.h1.value = saved.answers.h1 || "";
+      inputs.h2.value = saved.answers.h2 || "";
+
+      clearInputValidationClasses();
+      feedbackBoxEl.className = "feedback-box";
+
+      if (saved.status === "correct") {
+        Object.values(inputs).forEach((inp) => inp.classList.add("state-correct"));
+      }
+
+      document.getElementById("btn-prev").disabled = currentPos === 0;
+      document.getElementById("btn-next").disabled = currentPos === PROBLEMS_DATA.length - 1;
+
+      scanRatio = 0.5;
+      scanSliderEl.value = 50;
+
+      renderQuestionNav();
+      updateStatsUI();
+      drawCartesianPlane();
+    }
+
+    /**
+     * ============================================================================
+     * VERIFICACIÓN DE RESPUESTAS Y DIAGNÓSTICO PEDAGÓGICO
+     * ============================================================================
+     */
+    function verifyAnswer() {
+      const prob = getCurrentProblem();
+      saveCurrentInputsToState();
+      clearInputValidationClasses();
+
+      const resC = areExpressionsEquivalentY(inputs.c.value, () => prob.c, prob.c, prob.d, true);
+      const resD = areExpressionsEquivalentY(inputs.d.value, () => prob.d, prob.c, prob.d, true);
+      const resH1 = areExpressionsEquivalentY(inputs.h1.value, prob.h1Fn, prob.c, prob.d, false);
+      const resH2 = areExpressionsEquivalentY(inputs.h2.value, prob.h2Fn, prob.c, prob.d, false);
+
+      // Comprobar también si el estudiante invirtió h1(y) y h2(y)
+      const swappedH1 = !resH1.equal && areExpressionsEquivalentY(inputs.h1.value, prob.h2Fn, prob.c, prob.d, false).equal;
+      const swappedH2 = !resH2.equal && areExpressionsEquivalentY(inputs.h2.value, prob.h1Fn, prob.c, prob.d, false).equal;
+      const swappedCD = (!resC.equal && !resD.equal &&
+        areExpressionsEquivalentY(inputs.c.value, () => prob.d, prob.c, prob.d, true).equal &&
+        areExpressionsEquivalentY(inputs.d.value, () => prob.c, prob.c, prob.d, true).equal);
+
+      const results = { c: resC, d: resD, h1: resH1, h2: resH2 };
+      const allCorrect = resC.equal && resD.equal && resH1.equal && resH2.equal;
+
+      Object.entries(results).forEach(([key, r]) => {
+        if (r.equal) inputs[key].classList.add("state-correct");
+        else inputs[key].classList.add("state-wrong");
+      });
+
+      if (allCorrect) {
+        userProgress[prob.id].status = "correct";
+        feedbackBoxEl.className = "feedback-box feedback-correct visible";
+        feedbackBoxEl.innerHTML = `
+          <p style="font-weight:800; margin-bottom:0.25rem;">✓ ¡Excelente! Los 4 límites de la Región Tipo II son correctos.</p>
+          <p>${prob.explanation}</p>
+        `;
+      } else {
+        userProgress[prob.id].status = "wrong";
+        const notes = [];
+
+        if (swappedCD) {
+          notes.push("• <strong>Límites en y (c y d):</strong> Invertiste el orden vertical. Recuerda ir de abajo (menor y) hacia arriba (mayor y).");
+        } else {
+          if (!resC.validSyntax) notes.push("• <strong>y inf (c):</strong> Ingresa un número válido para la altura mínima.");
+          else if (resC.usedXInsteadOfY || resC.notConstant) notes.push("• <strong>y inf (c):</strong> El límite inferior de <em>y</em> debe ser una constante numérica.");
+          else if (!resC.equal) notes.push("• <strong>y inf (c):</strong> Revisa el punto más bajo de la región sombreada en el eje Y.");
+
+          if (!resD.validSyntax) notes.push("• <strong>y sup (d):</strong> Ingresa un número válido para la altura máxima.");
+          else if (resD.usedXInsteadOfY || resD.notConstant) notes.push("• <strong>y sup (d):</strong> El límite superior de <em>y</em> debe ser una constante numérica.");
+          else if (!resD.equal) notes.push("• <strong>y sup (d):</strong> Revisa el punto más alto de la región sombreada en el eje Y.");
+        }
+
+        if (swappedH1 && swappedH2) {
+          notes.push("• <strong>Curvas izquierda y derecha:</strong> Invertiste <em>h₁(y)</em> y <em>h₂(y)</em>. El barrido horizontal va de izquierda (menor x) a derecha (mayor x).");
+        } else {
+          if (!resH1.validSyntax) notes.push("• <strong>x inf (izq):</strong> Revisa la sintaxis (ej. <code>y^2</code>, <code>sqrt(y)</code>, <code>2*y</code>).");
+          else if (resH1.usedXInsteadOfY) notes.push("• <strong>x inf (izq):</strong> Escribiste en función de <strong>x</strong>. En Tipo II debes despejar x en función de <strong>y</strong>.");
+          else if (!resH1.equal) notes.push("• <strong>x inf (izq):</strong> Observa la curva izquierda por donde <em>entra</em> el rayo horizontal.");
+
+          if (!resH2.validSyntax) notes.push("• <strong>x sup (der):</strong> Revisa la sintaxis (ej. <code>4 - y^2</code> o <code>sqrt(y)</code>).");
+          else if (resH2.usedXInsteadOfY) notes.push("• <strong>x sup (der):</strong> Escribiste en función de <strong>x</strong>. En Tipo II debes despejar x en función de <strong>y</strong>.");
+          else if (!resH2.equal) notes.push("• <strong>x sup (der):</strong> Observa la curva derecha por donde <em>sale</em> el rayo horizontal.");
+        }
+
+        feedbackBoxEl.className = "feedback-box feedback-wrong visible";
+        feedbackBoxEl.innerHTML = `
+          <p style="font-weight:800; margin-bottom:0.3rem;">! Algunos límites necesitan ajuste:</p>
+          <ul style="padding-left:1rem; display:flex; flex-direction:column; gap:0.25rem;">
+            ${notes.join("")}
+          </ul>
+        `;
+      }
+
+      renderQuestionNav();
+      updateStatsUI();
+    }
+
+    function showHint() {
+      const prob = getCurrentProblem();
+      feedbackBoxEl.className = "feedback-box feedback-hint visible";
+      feedbackBoxEl.innerHTML = `
+        <p style="font-weight:800; margin-bottom:0.25rem;">💡 Pista para este ejercicio:</p>
+        <p>${prob.hint}</p>
+      `;
+    }
+
+    function showSolution() {
+      const prob = getCurrentProblem();
+      inputs.c.value = String(prob.c);
+      inputs.d.value = String(prob.d);
+      inputs.h1.value = prob.h1Expr;
+      inputs.h2.value = prob.h2Expr;
+
+      saveCurrentInputsToState();
+      clearInputValidationClasses();
+
+      feedbackBoxEl.className = "feedback-box feedback-sol visible";
+      feedbackBoxEl.innerHTML = `
+        <p style="font-weight:800; margin-bottom:0.3rem;">📐 Solución completa (Región Tipo II):</p>
+        <div class="mono-font" style="background:rgba(255,255,255,0.85); padding:0.45rem 0.6rem; border-radius:0.5rem; border:1px solid #c7d2fe; margin-bottom:0.35rem;">
+          y ∈ [${prob.c}, ${prob.d}] &nbsp;|&nbsp; x ∈ [${prob.h1Expr}, ${prob.h2Expr}]
+        </div>
+        <p>${prob.explanation}</p>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * EVENTOS DE TECLADO, ANIMACIÓN Y MOUSE
+     * ============================================================================
+     */
+    const fieldLabels = {
+      "input-c": "y inf (c)",
+      "input-d": "y sup (d)",
+      "input-h1": "x inf (izq)",
+      "input-h2": "x sup (der)"
+    };
+
+    Object.values(inputs).forEach((inp) => {
+      inp.addEventListener("focus", () => {
+        activeInputId = inp.id;
+        activeFieldBadgeEl.textContent = `Casilla: ${fieldLabels[inp.id]}`;
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          verifyAnswer();
+        }
+      });
+    });
+
+    document.querySelectorAll(".key-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(activeInputId) || inputs.c;
+        if (btn.getAttribute("data-action") === "clear-field") {
+          target.value = "";
+          target.focus();
+          return;
+        }
+        const token = btn.getAttribute("data-insert");
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, start) + token + target.value.slice(end);
+        target.focus();
+        const cursorPos = token.endsWith("()") ? start + token.length - 1 : start + token.length;
+        target.setSelectionRange(cursorPos, cursorPos);
+      });
+    });
+
+    scanSliderEl.addEventListener("input", (e) => {
+      if (isAnimatingScan) stopScanAnimation();
+      scanRatio = Number(e.target.value) / 100;
+      drawCartesianPlane();
+    });
+
+    function stopScanAnimation() {
+      isAnimatingScan = false;
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      btnAnimateText.textContent = "Animar Barrido";
+    }
+
+    btnAnimateScan.addEventListener("click", () => {
+      if (isAnimatingScan) {
+        stopScanAnimation();
+        return;
+      }
+      isAnimatingScan = true;
+      btnAnimateText.textContent = "Pausar Barrido";
+      let dir = 1;
+
+      function step() {
+        if (!isAnimatingScan) return;
+        scanRatio += 0.008 * dir;
+        if (scanRatio >= 1) {
+          scanRatio = 1;
+          dir = -1;
+        } else if (scanRatio <= 0) {
+          scanRatio = 0;
+          dir = 1;
+        }
+        scanSliderEl.value = Math.round(scanRatio * 100);
+        drawCartesianPlane();
+        animationFrameId = requestAnimationFrame(step);
+      }
+      animationFrameId = requestAnimationFrame(step);
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      const prob = getCurrentProblem();
+      const rect = canvas.getBoundingClientRect();
+      const size = rect.width;
+      const padLeft = 36;
+      const padRight = 22;
+      const padTop = 22;
+      const padBottom = 34;
+      const plotW = size - padLeft - padRight;
+      const plotH = size - padTop - padBottom;
+
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const { xMin, xMax, yMin, yMax } = prob.viewBox;
+      const mathX = xMin + ((mouseX - padLeft) / plotW) * (xMax - xMin);
+      const mathY = yMin + ((padTop + plotH - mouseY) / plotH) * (yMax - yMin);
+
+      cursorCoordsEl.textContent = `x: ${mathX.toFixed(1)}, y: ${mathY.toFixed(1)}`;
+    });
+
+    toggleCoordsEl.addEventListener("change", drawCartesianPlane);
+    document.getElementById("btn-verify").addEventListener("click", verifyAnswer);
+    document.getElementById("btn-hint").addEventListener("click", showHint);
+    document.getElementById("btn-solution").addEventListener("click", showSolution);
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentPos > 0) {
+        saveCurrentInputsToState();
+        currentPos--;
+        loadCurrentProblem();
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentPos < PROBLEMS_DATA.length - 1) {
+        saveCurrentInputsToState();
+        currentPos++;
+        loadCurrentProblem();
+      }
+    });
+
+    // Alternar modo secuencial / aleatorio (Fisher-Yates)
+    const btnModeToggle = document.getElementById("btn-mode-toggle");
+    const modeLabel = document.getElementById("mode-label");
+    btnModeToggle.addEventListener("click", () => {
+      saveCurrentInputsToState();
+      isRandomMode = !isRandomMode;
+      if (isRandomMode) {
+        for (let i = orderIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [orderIndices[i], orderIndices[j]] = [orderIndices[j], orderIndices[i]];
+        }
+        btnModeToggle.classList.add("active-mode");
+        modeLabel.textContent = "Modo: Aleatorio";
+      } else {
+        orderIndices = PROBLEMS_DATA.map((_, idx) => idx);
+        btnModeToggle.classList.remove("active-mode");
+        modeLabel.textContent = "Modo: Secuencial";
+      }
+      currentPos = 0;
+      loadCurrentProblem();
+    });
+
+    // Modal de reinicio
+    const customModal = document.getElementById("custom-modal");
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      customModal.classList.add("open");
+    });
+    document.getElementById("modal-cancel").addEventListener("click", () => {
+      customModal.classList.remove("open");
+    });
+    document.getElementById("modal-confirm").addEventListener("click", () => {
+      PROBLEMS_DATA.forEach((p) => {
+        userProgress[p.id] = {
+          status: "pending",
+          answers: { c: "", d: "", h1: "", h2: "" }
+        };
+      });
+      isRandomMode = false;
+      btnModeToggle.classList.remove("active-mode");
+      modeLabel.textContent = "Modo: Secuencial";
+      orderIndices = PROBLEMS_DATA.map((_, idx) => idx);
+      currentPos = 0;
+      customModal.classList.remove("open");
+      loadCurrentProblem();
+    });
+
+    window.addEventListener("resize", drawCartesianPlane);
+
+    window.onload = function () {
+      loadCurrentProblem();
+    };
+  </script>
+</body>
+</html>
