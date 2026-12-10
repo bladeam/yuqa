@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación Bases de Datos y SQL — Acceso y Script BD</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --teorico-bg: #1d4ed8;
+      --teorico-hover: #1e40af;
+      --practico-bg: #0f766e;
+      --practico-hover: #115e59;
+      --copy-bg: #2563eb;
+      --copy-hover: #1d4ed8;
+      --dl-bg: #d97706;
+      --dl-hover: #b45309;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .header-card h1 {
+      font-size: 1.6rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .header-card p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    @media (max-width: 640px) {
+      .links-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exam-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.4px;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, background-color 0.15s ease;
+    }
+
+    .exam-link:hover {
+      transform: translateY(-2px);
+    }
+
+    .link-teorico {
+      background-color: var(--teorico-bg);
+    }
+
+    .link-teorico:hover {
+      background-color: var(--teorico-hover);
+    }
+
+    .link-practico {
+      background-color: var(--practico-bg);
+    }
+
+    .link-practico:hover {
+      background-color: var(--practico-hover);
+    }
+
+    .script-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .script-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .script-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .script-title code {
+      background: #eef2f6;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-copy {
+      background-color: var(--copy-bg);
+    }
+
+    .btn-copy:hover {
+      background-color: var(--copy-hover);
+    }
+
+    .btn-download {
+      background-color: var(--dl-bg);
+    }
+
+    .btn-download:hover {
+      background-color: var(--dl-hover);
+    }
+
+    .sql-container {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-radius: 10px;
+      padding: 18px;
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid #1e293b;
+    }
+
+    pre {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0f766e;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="header-card">
+      <h1>Evaluación de Bases de Datos y Consultas SQL</h1>
+      <p>Seleccione el enlace correspondiente a su evaluación y utilice el script <code>bd_coleccion_anime.sql</code> para crear y poblar la base de datos en su motor SQL.</p>
+    </section>
+
+    <nav class="links-grid" aria-label="Enlaces de examen">
+      <a class="exam-link link-teorico" href="https://bladeam.github.io/yuqa/x_examen_final_bases_datos_sql.html" target="_blank" rel="noopener noreferrer">
+        EXAMEN TEORICO
+      </a>
+      <a class="exam-link link-practico" href="https://bladeam.github.io/yuqa/x_examen_sql_anime.html" target="_blank" rel="noopener noreferrer">
+        EXAMEN PRACTICO
+      </a>
+    </nav>
+
+    <section class="script-card">
+      <div class="script-top">
+        <div class="script-title">Script de Base de Datos: <code>bd_coleccion_anime.sql</code></div>
+        <div class="actions">
+          <button type="button" class="btn btn-copy" id="btn-copy-sql">Copiar script SQL</button>
+          <button type="button" class="btn btn-download" id="btn-download-sql">Descargar bd_coleccion_anime.sql</button>
+        </div>
+      </div>
+
+      <div class="sql-container">
+        <pre id="sql-code-block"></pre>
+      </div>
+      <div class="feedback" id="sql-feedback" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    const SQL_SCRIPT_CONTENT = `-- ============================================================================
+-- BASE DE DATOS: COLECCIÓN DE SERIES DE ANIME CLÁSICOS Y POPULARES
+-- Compatible con MySQL / MariaDB (InnoDB, UTF8MB4) y adaptable a PostgreSQL/SQLite
+-- ============================================================================
+
+DROP DATABASE IF EXISTS anime_coleccion_db;
+CREATE DATABASE anime_coleccion_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE anime_coleccion_db;
+
+-- ----------------------------------------------------------------------------
+-- 1. TABLA: estudios
+-- ----------------------------------------------------------------------------
+CREATE TABLE estudios (
+    id_estudio INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_estudio VARCHAR(80) NOT NULL UNIQUE,
+    ciudad_sede VARCHAR(60) NOT NULL,
+    anio_fundacion INT NOT NULL
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 2. TABLA: generos
+-- ----------------------------------------------------------------------------
+CREATE TABLE generos (
+    id_genero INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_genero VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 3. TABLA: animes
+-- ----------------------------------------------------------------------------
+CREATE TABLE animes (
+    id_anime INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(120) NOT NULL,
+    anio_estreno INT NOT NULL,
+    episodios INT NOT NULL,
+    estado VARCHAR(25) NOT NULL, -- 'Finalizado', 'En emisión'
+    calificacion DECIMAL(3,2) NOT NULL,
+    id_estudio INT NOT NULL,
+    CONSTRAINT fk_anime_estudio FOREIGN KEY (id_estudio) REFERENCES estudios(id_estudio)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 4. TABLA INTERMEDIA: anime_generos (Relación N:M)
+-- ----------------------------------------------------------------------------
+CREATE TABLE anime_generos (
+    id_anime INT NOT NULL,
+    id_genero INT NOT NULL,
+    PRIMARY KEY (id_anime, id_genero),
+    CONSTRAINT fk_ag_anime FOREIGN KEY (id_anime) REFERENCES animes(id_anime)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_ag_genero FOREIGN KEY (id_genero) REFERENCES generos(id_genero)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 5. TABLA: personajes
+-- ----------------------------------------------------------------------------
+CREATE TABLE personajes (
+    id_personaje INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_personaje VARCHAR(90) NOT NULL,
+    rol VARCHAR(30) NOT NULL, -- 'Protagonista', 'Antagonista', 'Secundario'
+    nivel_poder INT NOT NULL,
+    id_anime INT NOT NULL,
+    CONSTRAINT fk_personaje_anime FOREIGN KEY (id_anime) REFERENCES animes(id_anime)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 6. TABLA: colecciones_usuarios
+-- ----------------------------------------------------------------------------
+CREATE TABLE colecciones_usuarios (
+    id_registro INT AUTO_INCREMENT PRIMARY KEY,
+    usuario VARCHAR(60) NOT NULL,
+    id_anime INT NOT NULL,
+    estado_visualizacion VARCHAR(25) NOT NULL, -- 'Completado', 'Viendo', 'Pendiente', 'Abandonado'
+    episodios_vistos INT NOT NULL,
+    puntuacion_personal DECIMAL(3,1) NULL,
+    fecha_actualizacion DATE NOT NULL,
+    CONSTRAINT fk_col_anime FOREIGN KEY (id_anime) REFERENCES animes(id_anime)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- INSERCIÓN DE DATOS
+-- ============================================================================
+
+-- 1. Estudios de Animación
+INSERT INTO estudios (id_estudio, nombre_estudio, ciudad_sede, anio_fundacion) VALUES
+(1, 'Toei Animation', 'Tokio', 1948),
+(2, 'Studio Pierrot', 'Tokio', 1979),
+(3, 'Madhouse', 'Tokio', 1972),
+(4, 'MAPPA', 'Tokio', 2011),
+(5, 'Ufotable', 'Tokio', 2000),
+(6, 'Bones', 'Tokio', 1998),
+(7, 'Wit Studio', 'Musashino', 2012),
+(8, 'TMS Entertainment', 'Tokio', 1946);
+
+-- 2. Géneros
+INSERT INTO generos (id_genero, nombre_genero) VALUES
+(1, 'Shonen'),
+(2, 'Acción'),
+(3, 'Aventura'),
+(4, 'Fantasía Oscura'),
+(5, 'Suspenso'),
+(6, 'Deportes'),
+(7, 'Sobrenatural'),
+(8, 'Ciencia Ficción');
+
+-- 3. Series de Anime Muy Conocidas
+INSERT INTO animes (id_anime, titulo, anio_estreno, episodios, estado, calificacion, id_estudio) VALUES
+(1,  'Dragon Ball Z', 1989, 291, 'Finalizado', 8.85, 1),
+(2,  'One Piece', 1999, 1120, 'En emisión', 8.95, 1),
+(3,  'Naruto Shippuden', 2007, 500, 'Finalizado', 8.70, 2),
+(4,  'Bleach', 2004, 366, 'Finalizado', 8.20, 2),
+(5,  'Death Note', 2006, 37, 'Finalizado', 9.00, 3),
+(6,  'Hunter x Hunter (2011)', 2011, 148, 'Finalizado', 9.04, 3),
+(7,  'One Punch Man', 2015, 24, 'En emisión', 8.50, 3),
+(8,  'Jujutsu Kaisen', 2020, 47, 'En emisión', 8.65, 4),
+(9,  'Chainsaw Man', 2022, 12, 'En emisión', 8.45, 4),
+(10, 'Demon Slayer: Kimetsu no Yaiba', 2019, 55, 'En emisión', 8.55, 5),
+(11, 'Fullmetal Alchemist: Brotherhood', 2009, 64, 'Finalizado', 9.10, 6),
+(12, 'My Hero Academia', 2016, 159, 'En emisión', 8.05, 6),
+(13, 'Attack on Titan', 2013, 89, 'Finalizado', 8.90, 7),
+(14, 'Saint Seiya (Los Caballeros del Zodiaco)', 1986, 114, 'Finalizado', 8.30, 1),
+(15, 'Captain Tsubasa (Supercampeones)', 1983, 128, 'Finalizado', 7.95, 8);
+
+-- 4. Relación Anime - Géneros
+INSERT INTO anime_generos (id_anime, id_genero) VALUES
+(1, 1), (1, 2), (1, 3),
+(2, 1), (2, 2), (2, 3),
+(3, 1), (3, 2), (3, 3),
+(4, 1), (4, 2), (4, 7),
+(5, 5), (5, 7),
+(6, 1), (6, 2), (6, 3),
+(7, 2), (7, 8),
+(8, 1), (8, 4), (8, 7),
+(9, 1), (9, 2), (9, 4),
+(10, 1), (10, 2), (10, 7),
+(11, 1), (11, 2), (11, 3), (11, 4),
+(12, 1), (12, 2),
+(13, 2), (13, 4), (13, 5),
+(14, 1), (14, 2), (14, 3),
+(15, 1), (15, 6);
+
+-- 5. Personajes Icónicos
+INSERT INTO personajes (id_personaje, nombre_personaje, rol, nivel_poder, id_anime) VALUES
+(1,  'Son Goku', 'Protagonista', 9800, 1),
+(2,  'Vegeta', 'Secundario', 9500, 1),
+(3,  'Freezer', 'Antagonista', 9100, 1),
+(4,  'Monkey D. Luffy', 'Protagonista', 9300, 2),
+(5,  'Roronoa Zoro', 'Secundario', 8900, 2),
+(6,  'Naruto Uzumaki', 'Protagonista', 9200, 3),
+(7,  'Sasuke Uchiha', 'Secundario', 9150, 3),
+(8,  'Madara Uchiha', 'Antagonista', 9400, 3),
+(9,  'Ichigo Kurosaki', 'Protagonista', 9000, 4),
+(10, 'Light Yagami', 'Protagonista', 4500, 5),
+(11, 'L Lawliet', 'Secundario', 4600, 5),
+(12, 'Gon Freecss', 'Protagonista', 8200, 6),
+(13, 'Killua Zoldyck', 'Secundario', 8350, 6),
+(14, 'Saitama', 'Protagonista', 9999, 7),
+(15, 'Yuji Itadori', 'Protagonista', 8400, 8),
+(16, 'Satoru Gojo', 'Secundario', 9750, 8),
+(17, 'Ryomen Sukuna', 'Antagonista', 9700, 8),
+(18, 'Denji', 'Protagonista', 8100, 9),
+(19, 'Tanjiro Kamado', 'Protagonista', 8300, 10),
+(20, 'Muzan Kibutsuji', 'Antagonista', 9250, 10),
+(21, 'Edward Elric', 'Protagonista', 8000, 11),
+(22, 'Izuku Midoriya', 'Protagonista', 8500, 12),
+(23, 'Eren Yeager', 'Protagonista', 9100, 13),
+(24, 'Levi Ackerman', 'Secundario', 8950, 13),
+(25, 'Seiya de Pegaso', 'Protagonista', 8800, 14),
+(26, 'Oliver Atom (Tsubasa Ozora)', 'Protagonista', 7200, 15);
+
+-- 6. Registro de Colecciones de Usuarios
+INSERT INTO colecciones_usuarios (id_registro, usuario, id_anime, estado_visualizacion, episodios_vistos, puntuacion_personal, fecha_actualizacion) VALUES
+(1,  'carlos_cbba', 1,  'Completado', 291, 9.5, '2026-01-15'),
+(2,  'carlos_cbba', 5,  'Completado', 37,  9.8, '2026-02-10'),
+(3,  'carlos_cbba', 11, 'Completado', 64,  9.7, '2026-03-05'),
+(4,  'carlos_cbba', 2,  'Viendo',     850, 9.2, '2026-11-20'),
+(5,  'valeria_lp',  5,  'Completado', 37,  9.5, '2026-01-22'),
+(6,  'valeria_lp',  13, 'Completado', 89,  9.6, '2026-04-18'),
+(7,  'valeria_lp',  8,  'Completado', 47,  8.9, '2026-06-12'),
+(8,  'valeria_lp',  10, 'Viendo',     40,  8.7, '2026-10-08'),
+(9,  'mateo_scz',   3,  'Completado', 500, 9.0, '2026-02-28'),
+(10, 'mateo_scz',   6,  'Completado', 148, 9.4, '2026-05-19'),
+(11, 'mateo_scz',   14, 'Completado', 114, 8.8, '2026-07-03'),
+(12, 'mateo_scz',   9,  'Pendiente',  0,   NULL,'2026-09-14'),
+(13, 'sofia_tja',   11, 'Completado', 64,  9.9, '2026-03-30'),
+(14, 'sofia_tja',   6,  'Completado', 148, 9.3, '2026-06-25'),
+(15, 'sofia_tja',   12, 'Abandonado', 45,  7.0, '2026-08-11'),
+(16, 'sofia_tja',   7,  'Completado', 24,  8.6, '2026-09-29'),
+(17, 'diego_oru',   1,  'Completado', 291, 9.4, '2026-04-02'),
+(18, 'diego_oru',   15, 'Completado', 128, 8.5, '2026-05-14'),
+(19, 'diego_oru',   13, 'Completado', 89,  9.2, '2026-08-19'),
+(20, 'diego_oru',   4,  'Viendo',     210, 8.1, '2026-11-28');`;
+
+    const preEl = document.getElementById("sql-code-block");
+    const feedbackEl = document.getElementById("sql-feedback");
+    const copyBtn = document.getElementById("btn-copy-sql");
+    const downloadBtn = document.getElementById("btn-download-sql");
+
+    preEl.textContent = SQL_SCRIPT_CONTENT;
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(SQL_SCRIPT_CONTENT);
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = SQL_SCRIPT_CONTENT;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          document.body.removeChild(helper);
+        }
+        feedbackEl.textContent = "Script bd_coleccion_anime.sql copiado al portapapeles.";
+      } catch (err) {
+        feedbackEl.textContent = "No se pudo copiar automáticamente; seleccione el texto del bloque y cópielo manualmente.";
+      }
+      setTimeout(() => {
+        feedbackEl.textContent = "";
+      }, 3500);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([SQL_SCRIPT_CONTENT], { type: "application/sql;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "bd_coleccion_anime.sql";
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+      feedbackEl.textContent = "Descarga iniciada: bd_coleccion_anime.sql";
+      setTimeout(() => {
+        feedbackEl.textContent = "";
+      }, 3500);
+    });
+  </script>
+</body>
+</html>
